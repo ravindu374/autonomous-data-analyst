@@ -1,0 +1,32 @@
+from services.ai_service import llm
+
+def explain_result(question, sql, result):
+
+    # handle error case
+    if "error" in result:
+        return f"Query failed with error: {result['error']}"
+
+    rows = result.get("rows", [])
+
+    # prevent crash
+    sample_rows = rows[:10] if rows else []
+
+    prompt = f"""
+You are a data analyst.
+
+A user asked:
+{question}
+
+The SQL query executed was:
+{sql}
+
+The result returned is:
+Columns: {result.get("columns")}
+Rows: {sample_rows}
+
+Explain the result clearly.
+"""
+
+    response = llm.invoke(prompt)
+
+    return response.strip()
