@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg:      #0c0c0e;
+  --bg2:     #121215;
+  --bg3:     #17171b;
+  --bg4:     #1d1d22;
+  --bg5:     #222228;
+  --border:  rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.10);
+  --border3: rgba(255,255,255,0.16);
+  --gold:    #e8c96d;
+  --gold2:   #f5dfa0;
+  --gold3:   rgba(232,201,109,0.10);
+  --teal:    #4ecdc4;
+  --teal2:   rgba(78,205,196,0.10);
+  --red:     #ff6b6b;
+  --red2:    rgba(255,107,107,0.10);
+  --text:    #e8e6f0;
+  --text2:   #8a8899;
+  --text3:   #4a4858;
+  --green:   #6ee7b7;
+  --blue:    #7eb8f7;
+  --purple:  #b197fc;
+  --background: var(--bg);
+  --foreground:  var(--text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes fadeUp   { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes dotPulse { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+@keyframes glow     { 0%,100%{box-shadow:0 0 8px rgba(232,201,109,.2)} 50%{box-shadow:0 0 20px rgba(232,201,109,.5)} }
+
+.fade-up { animation: fadeUp 0.35s cubic-bezier(.22,.68,0,1.2) both; }
+.sql-keyword  { color: var(--purple); }
+.sql-function { color: var(--blue); }
+.sql-string   { color: var(--green); }
+.sql-number   { color: var(--gold); }
+.sql-table    { color: var(--gold2); }
+.sql-operator { color: var(--teal); }
+.sql-comment  { color: var(--text3); font-style: italic; }
