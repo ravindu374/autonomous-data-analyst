@@ -38,6 +38,10 @@ def generate_sql(question, schema_text, intent):
     - Use correct table aliases
     - ALWAYS include FROM and JOIN conditions
     - Output ONLY SQL (no explanation, no markdown)
+    - Generate ONLY a single read-only SELECT statement
+    - NEVER generate INSERT, UPDATE, DELETE, DROP, TRUNCATE, ALTER, CREATE, GRANT, REVOKE,
+      or any other statement that modifies data or schema, even if the question asks you to
+      clear, delete, remove, update, or otherwise change data
 
     Question:
     {question}

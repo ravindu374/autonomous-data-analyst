@@ -1,7 +1,12 @@
 from sqlalchemy import text
 from database.db import engine
+from services.sql_safety import check_read_only
 
 def run_query(sql_query: str):
+    rejection = check_read_only(sql_query)
+    if rejection:
+        return {"error": rejection}
+
     try:
         with engine.connect() as conn:
             result = conn.execute(text(sql_query))

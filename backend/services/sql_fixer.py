@@ -21,6 +21,8 @@ IMPORTANT:
 - Use ONLY exact column names from schema
 - Do NOT repeat the same query
 - Return ONLY SQL
+- The fixed query MUST be a single read-only SELECT statement
+- NEVER use INSERT, UPDATE, DELETE, DROP, TRUNCATE, ALTER, CREATE, GRANT, or REVOKE
 
 Question:
 {question}

@@ -11,6 +11,10 @@ node_modules/
 # Data
 schema_db/
 *.csv
+backend/charts/*.png
+
+# Secrets
+env.txt
 
 # OS
 .DS_Store

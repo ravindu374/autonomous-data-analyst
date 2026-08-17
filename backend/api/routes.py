@@ -13,6 +13,7 @@ from services.result_explainer import explain_result
 from services.sql_generator import validate_sql
 from services.intent_analyzer import analyze_intent
 from services.sql_fixer import fix_sql
+from services.sql_safety import REJECTION_PREFIX
 
 router = APIRouter()
 
@@ -112,8 +113,8 @@ def ask_database(request: ChatRequest):
     result = run_query(sql)
     print("SQL RESULT:", result)
 
-    # Step 4: auto-fix if error
-    if "error" in result:
+    # Step 4: auto-fix if error (but never try to "fix" a deliberately blocked write query)
+    if "error" in result and not result["error"].startswith(REJECTION_PREFIX):
         print("SQL failed, attempting fix...")
 
         fixed_sql = fix_sql(
