@@ -1,11 +1,31 @@
+import os
+from pathlib import Path
+
 import chromadb
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+
+def _make_client():
+    # CHROMA_HOST set: talk to a Chroma server (e.g. the Docker container).
+    # Not set: use the on-disk store in ./schema_db as before.
+    host = os.getenv("CHROMA_HOST")
+    if host:
+        port = int(os.getenv("CHROMA_PORT", "8000"))
+        print(f"Using Chroma server at {host}:{port}")
+        return chromadb.HttpClient(host=host, port=port)
+
+    print("Using local Chroma store at ./schema_db")
+    return chromadb.PersistentClient(path="./schema_db")
+
 
 class SchemaVectorService:
 
     def __init__(self):
         print("Schema Vector Service Initialized")
 
-        self.client = chromadb.PersistentClient(path="./schema_db")
+        self.client = _make_client()
 
         # safe load or create
         try:

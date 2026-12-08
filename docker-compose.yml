@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
 
   backend:
@@ -13,10 +11,27 @@ services:
       # Inside the container "localhost" is the container itself;
       # reach Postgres running on the host machine instead.
       - DB_HOST=host.docker.internal
+      # Containers reach each other by service name.
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
     depends_on:
       - frontend
+      - chroma
 
   frontend:
     build: ./frontend
     ports:
       - "3000:3000"
+
+  # Vector store for the schema index. Version must match the chromadb
+  # Python package in backend/requirements.txt.
+  chroma:
+    image: chromadb/chroma:1.5.5
+    ports:
+      - "8001:8000"   # host port 8001, because the backend uses 8000
+    volumes:
+      - chroma-data:/data
+    restart: unless-stopped
+
+volumes:
+  chroma-data:
