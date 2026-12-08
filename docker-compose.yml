@@ -6,8 +6,13 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/.env
     environment:
       - OLLAMA_URL=http://host.docker.internal:11434
+      # Inside the container "localhost" is the container itself;
+      # reach Postgres running on the host machine instead.
+      - DB_HOST=host.docker.internal
     depends_on:
       - frontend
 

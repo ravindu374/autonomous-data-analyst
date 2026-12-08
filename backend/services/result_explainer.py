@@ -11,6 +11,13 @@ def explain_result(question, sql, result):
     # prevent crash
     sample_rows = rows[:10] if rows else []
 
+    truncated_note = ""
+    if result.get("truncated"):
+        truncated_note = (
+            f"\nNote: the result was cut off at {result.get('max_rows')} rows. "
+            "The real query returns more rows, so do not state the row count as a total.\n"
+        )
+
     prompt = f"""
 You are a data analyst.
 
@@ -23,7 +30,7 @@ The SQL query executed was:
 The result returned is:
 Columns: {result.get("columns")}
 Rows: {sample_rows}
-
+{truncated_note}
 Explain the result clearly.
 """
 

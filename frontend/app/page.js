@@ -26,7 +26,7 @@ function highlightSQL(sql) {
 }
 
 // ── Result table ──────────────────────────────────────────────────────────────
-function ResultTable({ rows }) {
+function ResultTable({ rows, truncated }) {
   if (!rows || rows.length === 0) return null
   const cols = Object.keys(rows[0])
   const display = rows.slice(0, 10)
@@ -64,7 +64,7 @@ function ResultTable({ rows }) {
           padding: "2px 8px",
           borderRadius: 99,
         }}>
-          {rows.length} row{rows.length !== 1 ? "s" : ""}
+          {rows.length}{truncated ? "+" : ""} row{rows.length !== 1 ? "s" : ""}
           {rows.length > 10 ? " · showing 10" : ""}
         </span>
       </div>
@@ -332,7 +332,7 @@ function AIMessage({ msg, copiedId, onCopy }) {
         )}
 
         {/* Result table */}
-        {hasRows && <ResultTable rows={msg.rows} />}
+        {hasRows && <ResultTable rows={msg.rows} truncated={msg.truncated} />}
 
         {/* Error */}
         {hasError && (
@@ -768,6 +768,7 @@ export default function Home() {
         role:        "assistant",
         sql:         d.sql        || null,
         rows:        d.result?.rows  || [],
+        truncated:   !!d.result?.truncated,
         error:       d.result?.error || null,
         explanation: d.explanation   || null,
       }])
