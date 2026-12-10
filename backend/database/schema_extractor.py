@@ -1,5 +1,6 @@
 from sqlalchemy import inspect
-from database.db import engine
+from database.db import engine, QUERY_TIMEOUT_MS, QUERY_MAX_ROWS
+from database.query_executor import run_query
 
 
 TABLE_DESCRIPTIONS = {
@@ -61,3 +62,32 @@ def extract_schema():
         })
 
     return schema_data
+
+def schema_overview():
+    """Tables with their columns and row counts, plus the query limits, for the
+    frontend's schema panel.
+
+    Row counts go through run_query, so they use the same read-only user and limits
+    as every other query."""
+
+    inspector = inspect(engine)
+    tables = []
+
+    for table in sorted(inspector.get_table_names()):
+        quoted = '"' + table.replace('"', '""') + '"'
+        count = run_query(f"SELECT COUNT(*) FROM {quoted}")
+
+        tables.append({
+            "name": table,
+            "description": TABLE_DESCRIPTIONS.get(table),
+            "columns": [
+                {"name": col["name"], "type": str(col["type"])}
+                for col in inspector.get_columns(table)
+            ],
+            "rows": None if "error" in count else count["rows"][0][0],
+        })
+
+    return {
+        "tables": tables,
+        "limits": {"timeout_ms": QUERY_TIMEOUT_MS, "max_rows": QUERY_MAX_ROWS},
+    }

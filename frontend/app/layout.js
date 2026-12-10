@@ -1,24 +1,26 @@
-import { Brygada_1918, Schibsted_Grotesk, Martian_Mono } from "next/font/google";
+import { Archivo, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-// Display + reading serif: a revival of a 1918 Polish book face.
-const display = Brygada_1918({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--ff-display",
-});
-
-// Interface text: a newspaper-house grotesk.
-const body = Schibsted_Grotesk({
-  subsets: ["latin"],
-  variable: "--ff-body",
-});
-
-// SQL, figures and labels; the width axis gives the condensed receipt look.
-const mono = Martian_Mono({
+// Fonts and their roles are fixed in DESIGN.md. adjustFontFallback is off because
+// next/font would otherwise generate an Arial-based fallback face.
+const display = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
+  variable: "--ff-display",
+  adjustFontFallback: false,
+});
+
+const body = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--ff-body",
+  adjustFontFallback: false,
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--ff-mono",
+  adjustFontFallback: false,
 });
 
 export const metadata = {

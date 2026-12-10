@@ -6,7 +6,7 @@ from utils.json_cleaner import clean_for_json
 from pydantic import BaseModel
 from services.rag_service import rag_service
 from database.query_executor import run_query
-from database.schema_extractor import extract_schema
+from database.schema_extractor import extract_schema, schema_overview
 from services.schema_vector_service import schema_service
 from services.sql_generator import generate_sql
 from services.result_explainer import explain_result
@@ -59,6 +59,14 @@ async def chat_with_data(request: ChatRequest):
 def test_db():
     query = "SELECT * FROM sales_data LIMIT 5;"
     return run_query(query)
+
+@router.get("/schema-overview")
+def get_schema_overview():
+    # Tables, columns and row counts for the UI; also serves as its "connected" check.
+    try:
+        return schema_overview()
+    except Exception as e:
+        return {"tables": [], "error": str(e)}
 
 @router.get("/build-schema-index")
 def build_schema():
