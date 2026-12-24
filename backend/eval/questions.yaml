@@ -1,0 +1,885 @@
+# DataMind test questions (Step 2 of the CHESS upgrade).
+#
+# Each question has one correct SQL query ("gold" SQL). The scorer (Step 3)
+# runs the app's SQL and the gold SQL and compares the rows they return.
+#
+# Rules the gold SQL follows, so every question has one right answer:
+# - "orders" means every order, whatever its status, unless the question says otherwise.
+# - "item price" is order_items.price (shipping not included);
+#   "payment value" is payments.payment_value.
+# - "customers in a state" go through customers.customer_state; "people" means
+#   customer_unique_id.
+# - Rows are compared as a set, so the order of rows does not matter, except
+#   that a "top N" question must return the right N.
+#
+# - Groups with an empty (NULL) label are kept, because a plain GROUP BY keeps them.
+#
+# note: what makes the question tricky, to help you check it.
+# checked: you set this to true after running the gold SQL and agreeing with the result.
+
+- id: q01
+  category: simple
+  question: How many orders are there for each order status?
+  sql: |
+    SELECT order_status, COUNT(*) AS orders
+    FROM orders
+    GROUP BY order_status
+  checked: true
+
+- id: q02
+  category: simple
+  question: What is the average payment value for each payment type?
+  sql: |
+    SELECT payment_type, AVG(payment_value) AS avg_payment_value
+    FROM payments
+    GROUP BY payment_type
+  checked: true
+
+- id: q03
+  category: simple
+  question: How many sellers are there in each state?
+  sql: |
+    SELECT seller_state, COUNT(*) AS sellers
+    FROM sellers
+    GROUP BY seller_state
+  checked: true
+
+- id: q04
+  category: simple
+  question: What is the highest price of a single order item?
+  sql: |
+    SELECT MAX(price) AS highest_price
+    FROM order_items
+  checked: true
+
+- id: q05
+  category: simple
+  question: How many products have no category?
+  sql: |
+    SELECT COUNT(*) AS products
+    FROM products
+    WHERE product_category_name IS NULL
+  checked: true
+
+- id: q06
+  category: simple
+  question: What is the average review score?
+  sql: |
+    SELECT AVG(review_score) AS avg_score
+    FROM order_reviews
+  checked: true
+
+- id: q07
+  category: simple
+  question: How many payments were split into more than 10 installments?
+  sql: |
+    SELECT COUNT(*) AS payments
+    FROM payments
+    WHERE payment_installments > 10
+  checked: true
+
+- id: q08
+  category: simple
+  question: How many marketing leads came from each origin channel?
+  sql: |
+    SELECT origin, COUNT(*) AS leads
+    FROM marketing_qualified_leads
+    GROUP BY origin
+  note: "The empty (NULL) origin group, 60 leads, is kept: a plain GROUP BY returns it."
+  checked: true
+
+- id: q09
+  category: simple
+  question: How many different zip code prefixes have geolocation data?
+  sql: |
+    SELECT COUNT(DISTINCT geolocation_zip_code_prefix) AS zip_prefixes
+    FROM geolocation
+  note: "Trap: COUNT(*) gives 1,000,163 because each prefix has many rows."
+  checked: true
+
+- id: q10
+  category: simple
+  question: How many reviews were given for each review score?
+  sql: |
+    SELECT review_score, COUNT(*) AS reviews
+    FROM order_reviews
+    GROUP BY review_score
+  checked: true
+
+- id: q11
+  category: simple
+  question: What is the total shipping cost across all order items?
+  sql: |
+    SELECT SUM(freight_value) AS total_shipping
+    FROM order_items
+  checked: true
+
+- id: q12
+  category: simple
+  question: How many closed deals are there for each business type?
+  sql: |
+    SELECT business_type, COUNT(*) AS deals
+    FROM closed_deals
+    GROUP BY business_type
+  note: "The empty (NULL) business type group, 10 deals, is kept."
+  checked: true
+
+- id: q13
+  category: join2
+  question: How many orders were placed by customers in each state?
+  sql: |
+    SELECT c.customer_state, COUNT(*) AS orders
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q14
+  category: join2
+  question: What is the total item price of all delivered orders?
+  sql: |
+    SELECT SUM(oi.price) AS total_item_price
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    WHERE o.order_status = 'delivered'
+  checked: true
+
+- id: q15
+  category: join2
+  question: How many order items were sold by sellers in each state?
+  sql: |
+    SELECT s.seller_state, COUNT(*) AS items
+    FROM order_items oi
+    JOIN sellers s ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state
+  checked: true
+
+- id: q16
+  category: join2
+  question: What is the average review score of delivered orders?
+  sql: |
+    SELECT AVG(r.review_score) AS avg_score
+    FROM order_reviews r
+    JOIN orders o ON o.order_id = r.order_id
+    WHERE o.order_status = 'delivered'
+  checked: true
+
+- id: q17
+  category: join2
+  question: How many products are there in each product category, using the English category names?
+  sql: |
+    SELECT t.product_category_name_english, COUNT(*) AS products
+    FROM products p
+    JOIN category_translation t ON t.product_category_name = p.product_category_name
+    GROUP BY t.product_category_name_english
+  note: "Inner join to category_translation: the 2 untranslated categories and the 610 products with no category drop out."
+  checked: true
+
+- id: q18
+  category: join2
+  question: What is the total payment value of orders placed in 2017?
+  sql: |
+    SELECT SUM(p.payment_value) AS total_payment_value
+    FROM payments p
+    JOIN orders o ON o.order_id = p.order_id
+    WHERE o.order_purchase_timestamp >= '2017-01-01'
+      AND o.order_purchase_timestamp < '2018-01-01'
+  checked: true
+
+- id: q19
+  category: join2
+  question: How many closed deals came from each marketing origin channel?
+  sql: |
+    SELECT m.origin, COUNT(*) AS deals
+    FROM closed_deals d
+    JOIN marketing_qualified_leads m ON m.mql_id = d.mql_id
+    GROUP BY m.origin
+  note: "The empty (NULL) origin group, 14 deals, is kept."
+  checked: true
+
+- id: q20
+  category: join2
+  question: What is the average item price for each seller state?
+  sql: |
+    SELECT s.seller_state, AVG(oi.price) AS avg_item_price
+    FROM order_items oi
+    JOIN sellers s ON s.seller_id = oi.seller_id
+    GROUP BY s.seller_state
+  checked: true
+
+- id: q21
+  category: join2
+  question: How many reviews were given for orders in each order status?
+  sql: |
+    SELECT o.order_status, COUNT(*) AS reviews
+    FROM order_reviews r
+    JOIN orders o ON o.order_id = r.order_id
+    GROUP BY o.order_status
+  checked: true
+
+- id: q22
+  category: join2
+  question: For each business segment, how many order items were sold by sellers from closed deals? Include only segments with at least one sale.
+  sql: |
+    SELECT d.business_segment, COUNT(*) AS items
+    FROM closed_deals d
+    JOIN order_items oi ON oi.seller_id = d.seller_id
+    GROUP BY d.business_segment
+  checked: true
+
+- id: q23
+  category: join2
+  question: How many sellers recruited through closed deals made at least one sale?
+  sql: |
+    SELECT COUNT(DISTINCT d.seller_id) AS sellers
+    FROM closed_deals d
+    JOIN order_items oi ON oi.seller_id = d.seller_id
+  note: "Only 380 of the 842 closed-deal sellers appear in order_items."
+  checked: true
+
+- id: q24
+  category: join2
+  question: What is the average number of photos per product in each category, using the English category names?
+  sql: |
+    SELECT t.product_category_name_english, AVG(p.product_photos_qty) AS avg_photos
+    FROM products p
+    JOIN category_translation t ON t.product_category_name = p.product_category_name
+    GROUP BY t.product_category_name_english
+  checked: true
+
+- id: q25
+  category: join3
+  question: What is the total item price for each customer state?
+  sql: |
+    SELECT c.customer_state, SUM(oi.price) AS total_item_price
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q26
+  category: join3
+  question: How many items in each product category were bought by customers in São Paulo state? Use the English category names.
+  sql: |
+    SELECT t.product_category_name_english, COUNT(*) AS items
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    JOIN products p ON p.product_id = oi.product_id
+    JOIN category_translation t ON t.product_category_name = p.product_category_name
+    WHERE c.customer_state = 'SP'
+    GROUP BY t.product_category_name_english
+  note: "The user writes the state name; the database stores the code SP."
+  checked: true
+
+- id: q27
+  category: join3
+  question: What is the total payment value for each customer state?
+  sql: |
+    SELECT c.customer_state, SUM(p.payment_value) AS total_payment_value
+    FROM payments p
+    JOIN orders o ON o.order_id = p.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q28
+  category: join3
+  question: What is the average shipping cost per order item for each customer state?
+  sql: |
+    SELECT c.customer_state, AVG(oi.freight_value) AS avg_shipping
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q29
+  category: join3
+  question: For each customer state, how many order items were sold by a seller located in the same state as the customer?
+  sql: |
+    SELECT c.customer_state, COUNT(*) AS items
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    JOIN sellers s ON s.seller_id = oi.seller_id
+    WHERE s.seller_state = c.customer_state
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q30
+  category: join3
+  question: How many sellers have sold items to customers in more than 10 different states?
+  sql: |
+    SELECT COUNT(*) AS sellers
+    FROM (
+        SELECT oi.seller_id
+        FROM order_items oi
+        JOIN orders o ON o.order_id = oi.order_id
+        JOIN customers c ON c.customer_id = o.customer_id
+        GROUP BY oi.seller_id
+        HAVING COUNT(DISTINCT c.customer_state) > 10
+    ) AS wide_sellers
+  checked: true
+
+- id: q31
+  category: join3
+  question: For each marketing origin channel, what is the total item price sold by the sellers who came from leads in that channel?
+  sql: |
+    SELECT m.origin, SUM(oi.price) AS total_item_price
+    FROM marketing_qualified_leads m
+    JOIN closed_deals d ON d.mql_id = m.mql_id
+    JOIN order_items oi ON oi.seller_id = d.seller_id
+    GROUP BY m.origin
+  note: "The empty (NULL) origin group is kept."
+  checked: true
+
+- id: q32
+  category: join3
+  question: What is the total item price of delivered orders for each seller state?
+  sql: |
+    SELECT s.seller_state, SUM(oi.price) AS total_item_price
+    FROM order_items oi
+    JOIN sellers s ON s.seller_id = oi.seller_id
+    JOIN orders o ON o.order_id = oi.order_id
+    WHERE o.order_status = 'delivered'
+    GROUP BY s.seller_state
+  checked: true
+
+- id: q33
+  category: join3
+  question: How many payments of each payment type were made by customers in each state?
+  sql: |
+    SELECT c.customer_state, p.payment_type, COUNT(*) AS payments
+    FROM payments p
+    JOIN orders o ON o.order_id = p.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_state, p.payment_type
+  checked: true
+
+- id: q34
+  category: join3
+  question: For items sold by sellers in São Paulo state, what is the total shipping cost for each customer state?
+  sql: |
+    SELECT c.customer_state, SUM(oi.freight_value) AS total_shipping
+    FROM order_items oi
+    JOIN sellers s ON s.seller_id = oi.seller_id
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE s.seller_state = 'SP'
+    GROUP BY c.customer_state
+  note: "The user writes the state name; the database stores the code SP."
+  checked: true
+
+- id: q35
+  category: join3
+  question: What is the average item price in each product category for delivered orders? Use the English category names.
+  sql: |
+    SELECT t.product_category_name_english, AVG(oi.price) AS avg_item_price
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN products p ON p.product_id = oi.product_id
+    JOIN category_translation t ON t.product_category_name = p.product_category_name
+    WHERE o.order_status = 'delivered'
+    GROUP BY t.product_category_name_english
+  checked: true
+
+- id: q36
+  category: join3
+  question: How many 1-star reviews did customers in each state give?
+  sql: |
+    SELECT c.customer_state, COUNT(*) AS one_star_reviews
+    FROM order_reviews r
+    JOIN orders o ON o.order_id = r.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE r.review_score = 1
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q37
+  category: join3
+  question: What is the average number of installments for credit card payments in each customer state?
+  sql: |
+    SELECT c.customer_state, AVG(p.payment_installments) AS avg_installments
+    FROM payments p
+    JOIN orders o ON o.order_id = p.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE p.payment_type = 'credit_card'
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q38
+  category: join3
+  question: How many order items were sold to customers in each state by sellers who came from paid search leads?
+  sql: |
+    SELECT c.customer_state, COUNT(*) AS items
+    FROM marketing_qualified_leads m
+    JOIN closed_deals d ON d.mql_id = m.mql_id
+    JOIN order_items oi ON oi.seller_id = d.seller_id
+    JOIN orders o ON o.order_id = oi.order_id
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE m.origin = 'paid_search'
+    GROUP BY c.customer_state
+  checked: true
+
+- id: q39
+  category: date
+  question: How many orders were placed in each year?
+  sql: |
+    SELECT EXTRACT(YEAR FROM order_purchase_timestamp) AS year, COUNT(*) AS orders
+    FROM orders
+    GROUP BY 1
+  checked: true
+
+- id: q40
+  category: date
+  question: How many orders were placed in each month of 2017? Give the month number (1 to 12) and the number of orders.
+  sql: |
+    SELECT EXTRACT(MONTH FROM order_purchase_timestamp) AS month, COUNT(*) AS orders
+    FROM orders
+    WHERE order_purchase_timestamp >= '2017-01-01'
+      AND order_purchase_timestamp < '2018-01-01'
+    GROUP BY 1
+  checked: true
+
+- id: q41
+  category: date
+  question: How many orders reached the customer on a later day than the estimated delivery date?
+  sql: |
+    SELECT COUNT(*) AS late_orders
+    FROM orders
+    WHERE order_delivered_customer_date::date > order_estimated_delivery_date::date
+  note: "By day, as asked. Comparing full timestamps gives 7,827 instead of 6,535, because the estimated date is always 00:00."
+  checked: true
+
+- id: q42
+  category: date
+  question: For delivered orders, what is the average number of calendar days between the purchase date and the date the customer received the order?
+  sql: |
+    SELECT AVG(order_delivered_customer_date::date - order_purchase_timestamp::date) AS avg_days
+    FROM orders
+    WHERE order_status = 'delivered'
+  note: "Calendar days, as asked. Counting fractions of a day gives about 12.56 instead of 12.50."
+  checked: true
+
+- id: q43
+  category: date
+  question: How many orders were approved more than 2 days after they were placed?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM orders
+    WHERE order_approved_at > order_purchase_timestamp + INTERVAL '2 days'
+  checked: true
+
+- id: q44
+  category: date
+  question: How many leads made their first contact in each month of 2018? Give the month number and the number of leads.
+  sql: |
+    SELECT EXTRACT(MONTH FROM first_contact_date) AS month, COUNT(*) AS leads
+    FROM marketing_qualified_leads
+    WHERE first_contact_date >= '2018-01-01'
+      AND first_contact_date < '2019-01-01'
+    GROUP BY 1
+  checked: true
+
+- id: q45
+  category: date
+  question: How many reviews were answered on the same day the review survey was sent?
+  sql: |
+    SELECT COUNT(*) AS reviews
+    FROM order_reviews
+    WHERE review_answer_timestamp::date = review_creation_date::date
+  checked: true
+
+- id: q46
+  category: date
+  question: What is the total item price of orders placed in November 2017?
+  sql: |
+    SELECT SUM(oi.price) AS total_item_price
+    FROM order_items oi
+    JOIN orders o ON o.order_id = oi.order_id
+    WHERE o.order_purchase_timestamp >= '2017-11-01'
+      AND o.order_purchase_timestamp < '2017-12-01'
+  checked: true
+
+- id: q47
+  category: date
+  question: Among delivered orders with a known delivery date, what percentage reached the customer on a later day than the estimated delivery date?
+  sql: |
+    SELECT 100.0 * COUNT(*) FILTER (
+               WHERE order_delivered_customer_date::date > order_estimated_delivery_date::date
+           ) / COUNT(*) AS late_percentage
+    FROM orders
+    WHERE order_status = 'delivered'
+      AND order_delivered_customer_date IS NOT NULL
+  note: "Same day rule as q41. 8 delivered orders have no delivery date and are left out, as the question says."
+  checked: true
+
+- id: q48
+  category: date
+  question: On average, how many calendar days passed between a lead's first contact and the day its deal was won?
+  sql: |
+    SELECT AVG(d.won_date::date - m.first_contact_date) AS avg_days
+    FROM closed_deals d
+    JOIN marketing_qualified_leads m ON m.mql_id = d.mql_id
+  checked: true
+
+- id: q49
+  category: ranking
+  question: Which 5 customer states placed the most orders?
+  sql: |
+    SELECT c.customer_state, COUNT(*) AS orders
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_state
+    ORDER BY orders DESC
+    LIMIT 5
+  checked: true
+
+- id: q50
+  category: ranking
+  question: What are the top 5 product categories by total item price? Use the English category names.
+  sql: |
+    SELECT t.product_category_name_english, SUM(oi.price) AS total_item_price
+    FROM order_items oi
+    JOIN products p ON p.product_id = oi.product_id
+    JOIN category_translation t ON t.product_category_name = p.product_category_name
+    GROUP BY t.product_category_name_english
+    ORDER BY total_item_price DESC
+    LIMIT 5
+  checked: true
+
+- id: q51
+  category: ranking
+  question: Which 10 sellers sold the most order items? Give the seller ID and the number of items.
+  sql: |
+    SELECT seller_id, COUNT(*) AS items
+    FROM order_items
+    GROUP BY seller_id
+    ORDER BY items DESC
+    LIMIT 10
+  checked: true
+
+- id: q52
+  category: ranking
+  question: In which month of 2018 was the total payment value of the orders placed highest? Give the month number and the total.
+  sql: |
+    SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,
+           SUM(p.payment_value) AS total_payment_value
+    FROM payments p
+    JOIN orders o ON o.order_id = p.order_id
+    WHERE o.order_purchase_timestamp >= '2018-01-01'
+      AND o.order_purchase_timestamp < '2019-01-01'
+    GROUP BY 1
+    ORDER BY total_payment_value DESC
+    LIMIT 1
+  checked: true
+
+- id: q53
+  category: ranking
+  question: Which 3 customer cities placed the most orders?
+  sql: |
+    SELECT c.customer_city, COUNT(*) AS orders
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+    GROUP BY c.customer_city
+    ORDER BY orders DESC
+    LIMIT 3
+  checked: true
+
+- id: q54
+  category: ranking
+  question: Which payment type has the highest average payment value?
+  sql: |
+    SELECT payment_type, AVG(payment_value) AS avg_payment_value
+    FROM payments
+    GROUP BY payment_type
+    ORDER BY avg_payment_value DESC
+    LIMIT 1
+  checked: true
+
+- id: q55
+  category: ranking
+  question: Which 5 business segments have the most closed deals?
+  sql: |
+    SELECT business_segment, COUNT(*) AS deals
+    FROM closed_deals
+    GROUP BY business_segment
+    ORDER BY deals DESC
+    LIMIT 5
+  checked: true
+
+- id: q56
+  category: ranking
+  question: Which 5 sellers have the highest total shipping cost across their order items?
+  sql: |
+    SELECT seller_id, SUM(freight_value) AS total_shipping
+    FROM order_items
+    GROUP BY seller_id
+    ORDER BY total_shipping DESC
+    LIMIT 5
+  checked: true
+
+- id: q57
+  category: value
+  question: How many payments were made by credit card?
+  sql: |
+    SELECT COUNT(*) AS payments
+    FROM payments
+    WHERE payment_type = 'credit_card'
+  checked: true
+
+- id: q58
+  category: value
+  question: How many orders were cancelled?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM orders
+    WHERE order_status = 'canceled'
+  note: "The user writes cancelled (British spelling); the database stores canceled."
+  checked: true
+
+- id: q59
+  category: value
+  question: How many orders were placed by customers in the city of São Paulo?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE c.customer_city = 'sao paulo'
+  note: "Exact match. LIKE '%sao paulo%' would also count sao paulo das missoes and two other towns. The database stores the name without the accent."
+  checked: true
+
+- id: q60
+  category: value
+  question: How many sellers are based in Rio de Janeiro state?
+  sql: |
+    SELECT COUNT(*) AS sellers
+    FROM sellers
+    WHERE seller_state = 'RJ'
+  checked: true
+
+- id: q61
+  category: value
+  question: How many different orders include at least one health and beauty product?
+  sql: |
+    SELECT COUNT(DISTINCT oi.order_id) AS orders
+    FROM order_items oi
+    JOIN products p ON p.product_id = oi.product_id
+    WHERE p.product_category_name = 'beleza_saude'
+  note: "Health and beauty is beleza_saude in Portuguese and health_beauty in English; both give 8,836."
+  checked: true
+
+- id: q62
+  category: value
+  question: What is the total value of payments made by bank slip?
+  sql: |
+    SELECT SUM(payment_value) AS total_payment_value
+    FROM payments
+    WHERE payment_type = 'boleto'
+  note: "Bank slip means boleto. Only the meaning links them, not the spelling."
+  checked: true
+
+- id: q63
+  category: value
+  question: How many leads came from paid search?
+  sql: |
+    SELECT COUNT(*) AS leads
+    FROM marketing_qualified_leads
+    WHERE origin = 'paid_search'
+  checked: true
+
+- id: q64
+  category: value
+  question: How many closed deals are in the home decor segment?
+  sql: |
+    SELECT COUNT(*) AS deals
+    FROM closed_deals
+    WHERE business_segment = 'home_decor'
+  checked: true
+
+- id: q65
+  category: value
+  question: How many order items in the bed, bath and table category were sold?
+  sql: |
+    SELECT COUNT(*) AS items
+    FROM order_items oi
+    JOIN products p ON p.product_id = oi.product_id
+    WHERE p.product_category_name = 'cama_mesa_banho'
+  note: "Bed, bath and table is cama_mesa_banho in Portuguese and bed_bath_table in English."
+  checked: true
+
+- id: q66
+  category: value
+  question: How many different orders were paid at least partly by debit card?
+  sql: |
+    SELECT COUNT(DISTINCT order_id) AS orders
+    FROM payments
+    WHERE payment_type = 'debit_card'
+  checked: true
+
+- id: q67
+  category: value
+  question: How many orders were placed by customers in Minas Gerais?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE c.customer_state = 'MG'
+  checked: true
+
+- id: q68
+  category: value
+  question: How many closed deals were with online medium businesses?
+  sql: |
+    SELECT COUNT(*) AS deals
+    FROM closed_deals
+    WHERE lead_type = 'online_medium'
+  checked: true
+
+- id: q69
+  category: value
+  question: How many products are in the computers accessories category?
+  sql: |
+    SELECT COUNT(*) AS products
+    FROM products
+    WHERE product_category_name = 'informatica_acessorios'
+  note: "Computers accessories is informatica_acessorios in Portuguese and computers_accessories in English."
+  checked: true
+
+- id: q70
+  category: value
+  question: How many orders were placed by customers in the city of Rio de Janeiro?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM orders o
+    JOIN customers c ON c.customer_id = o.customer_id
+    WHERE c.customer_city = 'rio de janeiro'
+  note: "Exact match on the city name."
+  checked: true
+
+- id: q71
+  category: tricky
+  question: How many different people placed more than one order?
+  sql: |
+    SELECT COUNT(*) AS people
+    FROM (
+        SELECT c.customer_unique_id
+        FROM customers c
+        JOIN orders o ON o.customer_id = c.customer_id
+        GROUP BY c.customer_unique_id
+        HAVING COUNT(*) > 1
+    ) AS repeat_people
+  note: "Trap: people means customer_unique_id. Counting customer_id gives 0, because every order has a new customer_id."
+  checked: true
+
+- id: q72
+  category: tricky
+  question: How many unique customers are there, counting each person once?
+  sql: |
+    SELECT COUNT(DISTINCT customer_unique_id) AS people
+    FROM customers
+  note: "Trap: COUNT(*) on customers gives 99,441 orders, not 96,096 people."
+  checked: true
+
+- id: q73
+  category: tricky
+  question: How many orders have no items?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM orders o
+    WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.order_id)
+  note: "603 unavailable, 164 canceled, 5 created, 2 invoiced and 1 shipped order have no items."
+  checked: true
+
+- id: q74
+  category: tricky
+  question: How many products belong to a category that has no English translation?
+  sql: |
+    SELECT COUNT(*) AS products
+    FROM products p
+    WHERE p.product_category_name IS NOT NULL
+      AND NOT EXISTS (
+          SELECT 1 FROM category_translation t
+          WHERE t.product_category_name = p.product_category_name
+      )
+  note: "pc_gamer (3 products) and portateis_cozinha_e_preparadores_de_alimentos (10 products)."
+  checked: true
+
+- id: q75
+  category: tricky
+  question: How many customer records have a zip code prefix that has no geolocation data?
+  sql: |
+    SELECT COUNT(*) AS customers
+    FROM customers c
+    WHERE NOT EXISTS (
+        SELECT 1 FROM geolocation g
+        WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix
+    )
+  checked: true
+
+- id: q76
+  category: tricky
+  question: How many orders were paid with more than one payment?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM (
+        SELECT order_id
+        FROM payments
+        GROUP BY order_id
+        HAVING COUNT(*) > 1
+    ) AS split_orders
+  note: "Trap: payment_sequential has gaps, so counting orders with payment_sequential > 1 gives 3,039 instead of 2,961."
+  checked: true
+
+- id: q77
+  category: tricky
+  question: How many review IDs are used for more than one order?
+  sql: |
+    SELECT COUNT(*) AS review_ids
+    FROM (
+        SELECT review_id
+        FROM order_reviews
+        GROUP BY review_id
+        HAVING COUNT(DISTINCT order_id) > 1
+    ) AS shared_reviews
+  note: "Trap: review_id is not unique on its own."
+  checked: true
+
+- id: q78
+  category: tricky
+  question: How many closed deals have a seller who never sold anything?
+  sql: |
+    SELECT COUNT(*) AS deals
+    FROM closed_deals d
+    WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.seller_id = d.seller_id)
+  note: "462 = 842 deals minus the 380 sellers who sold something."
+  checked: true
+
+- id: q79
+  category: tricky
+  question: How many orders had total payments of more than 1000 BRL?
+  sql: |
+    SELECT COUNT(*) AS orders
+    FROM (
+        SELECT order_id
+        FROM payments
+        GROUP BY order_id
+        HAVING SUM(payment_value) > 1000
+    ) AS big_orders
+  note: "Sum the payments per order first, then compare with 1000. Single payments over 1000 are a different question."
+  checked: true
+
+- id: q80
+  category: tricky
+  question: What is the average number of items per order, counting only orders that have items?
+  sql: |
+    SELECT AVG(items) AS avg_items
+    FROM (
+        SELECT order_id, COUNT(*) AS items
+        FROM order_items
+        GROUP BY order_id
+    ) AS per_order
+  note: "112,650 items over 98,666 orders. Orders without items are left out, as asked."
+  checked: true
