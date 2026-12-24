@@ -12,6 +12,8 @@ Only the 40 dev questions run. The 40 test questions need --split test
 
 Every run uses temperature 0 by default: the model always picks its most
 likely next word, so running the same thing twice gives the same score.
+If a service crashes (not the app's SQL failing), the question is tried
+once more.
 
 Writes eval/results/<name>.json (keep it: it is the evidence) and a
 readable eval/reports/<name>.md.
@@ -66,11 +68,17 @@ def classic(q):
     return {"sql": out["sql"], "tables": out["tables"], "result": out["result"]}
 
 
+def classic_all(q):
+    """Baseline C: the classic pipeline, but every table is sent to the model."""
+    out = classic_pipeline.answer_question(q["question"], explain=False, n_tables=None)
+    return {"sql": out["sql"], "tables": out["tables"], "result": out["result"]}
+
+
 def gold(q):
     return {"sql": q["sql"], "tables": tables_used(q["sql"]), "result": run_query(q["sql"])}
 
 
-PIPELINES = {"classic": classic, "gold": gold}
+PIPELINES = {"classic": classic, "classic_all": classic_all, "gold": gold}
 
 
 def load_questions(split, ids):
@@ -89,14 +97,22 @@ def score_one(q, pipeline, counter):
     if "error" in gold_result:
         raise SystemExit(f"{q['id']}: the gold SQL failed: {gold_result['error']}")
 
-    calls_before, start = counter.calls, time.time()
+    # The app reports its own failures (bad SQL, blocked SQL) in the result, so
+    # an exception here means a service broke, e.g. the model server crashed.
+    # That says nothing about the app, so the question gets one more try.
     log = io.StringIO()
-    try:
-        with contextlib.redirect_stdout(log):
-            out = pipeline(q)
-        crash = None
-    except Exception as e:  # keep going: one broken question should not stop the run
-        out, crash = {"sql": None, "tables": [], "result": {"error": str(e)}}, f"{type(e).__name__}: {e}"
+    for attempt in (1, 2):
+        calls_before, start = counter.calls, time.time()
+        try:
+            with contextlib.redirect_stdout(log):
+                out = pipeline(q)
+            crash = None
+            break
+        except Exception as e:  # keep going: one broken question should not stop the run
+            out, crash = {"sql": None, "tables": [], "result": {"error": str(e)}}, f"{type(e).__name__}: {e}"
+            log.write(f"\n[attempt {attempt} crashed: {crash}]\n")
+            if attempt == 1:
+                time.sleep(5)
     seconds = time.time() - start
 
     result = out["result"]
@@ -130,6 +146,7 @@ def score_one(q, pipeline, counter):
         "all_gold_tables_shown": set(gold_tables) <= set(out["tables"] or []),
         "seconds": round(seconds, 2),
         "llm_calls": counter.calls - calls_before,
+        "attempts": attempt,
     }
     return record, log.getvalue()
 

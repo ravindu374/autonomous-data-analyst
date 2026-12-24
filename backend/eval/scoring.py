@@ -117,6 +117,9 @@ def error_label(error, gold_sql, pred_sql, retrieved_tables):
         return "table_not_retrieved"
     if pred_tables is not None and not gold_tables <= set(pred_tables):
         return "wrong_table"
-    if not text_values(gold_sql) <= text_values(pred_sql):
+    # A wrong value means the app tried a value but not the stored one, e.g.
+    # 'credit card' for 'credit_card'. Leaving the filter out is wrong logic.
+    gold_values, pred_values = text_values(gold_sql), text_values(pred_sql)
+    if not gold_values <= pred_values and pred_values - gold_values:
         return "wrong_value"
     return "wrong_logic"

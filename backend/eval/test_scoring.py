@@ -72,3 +72,5 @@ def test_error_labels():
     assert error_label(None, GOLD_SQL, wrong_value, ["payments"]) == "wrong_value"
     wrong_logic = "SELECT COUNT(DISTINCT order_id) FROM payments WHERE payment_type = 'credit_card'"
     assert error_label(None, GOLD_SQL, wrong_logic, ["payments"]) == "wrong_logic"
+    no_filter = "SELECT COUNT(*) FROM payments WHERE payment_installments > 1"
+    assert error_label(None, GOLD_SQL, no_filter, ["payments"]) == "wrong_logic"

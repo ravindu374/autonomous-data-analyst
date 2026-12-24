@@ -4,8 +4,8 @@
   "split": "dev",
   "temperature": 0.0,
   "model": "llama3",
-  "commit": "d71e9a3",
-  "started": "2026-12-24 22:59",
+  "commit": "1bacf87",
+  "started": "2026-12-25 00:11",
   "summary": {
     "questions": 40,
     "correct": 40,
@@ -76,8 +76,9 @@
         "sellers"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.02,
-      "llm_calls": 0
+      "seconds": 0.01,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q05",
@@ -98,8 +99,9 @@
         "products"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.02,
-      "llm_calls": 0
+      "seconds": 0.0,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q06",
@@ -121,7 +123,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.01,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q08",
@@ -143,7 +146,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q09",
@@ -164,8 +168,9 @@
         "geolocation"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.16,
-      "llm_calls": 0
+      "seconds": 0.19,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q12",
@@ -187,7 +192,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q15",
@@ -211,7 +217,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.06,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q17",
@@ -235,7 +242,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.01,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q18",
@@ -259,7 +267,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.06,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q20",
@@ -282,8 +291,9 @@
         "sellers"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.07,
-      "llm_calls": 0
+      "seconds": 0.09,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q22",
@@ -306,8 +316,9 @@
         "order_items"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.0,
-      "llm_calls": 0
+      "seconds": 0.01,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q23",
@@ -330,8 +341,9 @@
         "order_items"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.0,
-      "llm_calls": 0
+      "seconds": 0.01,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q25",
@@ -357,7 +369,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.22,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q26",
@@ -386,8 +399,9 @@
         "products"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.17,
-      "llm_calls": 0
+      "seconds": 0.16,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q29",
@@ -414,8 +428,9 @@
         "sellers"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.24,
-      "llm_calls": 0
+      "seconds": 0.22,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q30",
@@ -441,7 +456,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.81,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q32",
@@ -466,8 +482,9 @@
         "sellers"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.16,
-      "llm_calls": 0
+      "seconds": 0.17,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q36",
@@ -492,8 +509,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.07,
-      "llm_calls": 0
+      "seconds": 0.06,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q38",
@@ -522,8 +540,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.03,
-      "llm_calls": 0
+      "seconds": 0.04,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q39",
@@ -545,7 +564,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.04,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q41",
@@ -566,8 +586,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.03,
-      "llm_calls": 0
+      "seconds": 0.01,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q42",
@@ -588,8 +609,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.02,
-      "llm_calls": 0
+      "seconds": 0.03,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q44",
@@ -610,8 +632,9 @@
         "marketing_qualified_leads"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.01,
-      "llm_calls": 0
+      "seconds": 0.0,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q48",
@@ -635,7 +658,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q50",
@@ -660,8 +684,9 @@
         "products"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.13,
-      "llm_calls": 0
+      "seconds": 0.14,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q52",
@@ -684,8 +709,9 @@
         "payments"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.1,
-      "llm_calls": 0
+      "seconds": 0.13,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q54",
@@ -706,8 +732,9 @@
         "payments"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.03,
-      "llm_calls": 0
+      "seconds": 0.04,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q55",
@@ -729,7 +756,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q58",
@@ -750,8 +778,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.02,
-      "llm_calls": 0
+      "seconds": 0.01,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q60",
@@ -772,8 +801,9 @@
         "sellers"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.01,
-      "llm_calls": 0
+      "seconds": 0.0,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q64",
@@ -795,7 +825,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q66",
@@ -816,8 +847,9 @@
         "payments"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.02,
-      "llm_calls": 0
+      "seconds": 0.01,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q67",
@@ -841,7 +873,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.04,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q68",
@@ -863,7 +896,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q69",
@@ -885,7 +919,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q71",
@@ -908,8 +943,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.15,
-      "llm_calls": 0
+      "seconds": 0.16,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q73",
@@ -932,8 +968,9 @@
         "orders"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.05,
-      "llm_calls": 0
+      "seconds": 0.09,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q74",
@@ -957,7 +994,8 @@
       ],
       "all_gold_tables_shown": true,
       "seconds": 0.0,
-      "llm_calls": 0
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q75",
@@ -980,8 +1018,9 @@
         "geolocation"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.64,
-      "llm_calls": 0
+      "seconds": 0.57,
+      "llm_calls": 0,
+      "attempts": 1
     },
     {
       "id": "q79",
@@ -1002,8 +1041,9 @@
         "payments"
       ],
       "all_gold_tables_shown": true,
-      "seconds": 0.09,
-      "llm_calls": 0
+      "seconds": 0.18,
+      "llm_calls": 0,
+      "attempts": 1
     }
   ]
 }
