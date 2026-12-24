@@ -14,7 +14,7 @@ from services.sql_generator import generate_sql, validate_sql
 from services.sql_safety import REJECTION_PREFIX
 
 
-def answer_question(question, explain=True):
+def answer_question(question, explain=True, n_tables=3):
     """Answer one question with the classic pipeline.
 
     explain=False skips the plain-English summary (about 8 s with llama3);
@@ -24,8 +24,8 @@ def answer_question(question, explain=True):
     # 1. Intent (passed on, but not really used yet: bug B4)
     intent = analyze_intent(question)
 
-    # 2. The 3 table descriptions closest to the question
-    schema = schema_service.get_relevant_schema(question)
+    # 2. The n_tables table descriptions closest to the question (None = all tables)
+    schema = schema_service.get_relevant_schema(question, n_results=n_tables)
     schema_text = "\n".join(schema["schema_text"])
 
     # 3. llama3 writes the SQL

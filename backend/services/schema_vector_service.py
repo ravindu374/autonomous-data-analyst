@@ -57,13 +57,14 @@ class SchemaVectorService:
 
         print("Schema stored in Chroma")
 
-    def get_relevant_schema(self, question):
+    def get_relevant_schema(self, question, n_results=3):
+        """The n_results tables closest to the question. None means all tables."""
 
         print("Question:", question)
 
         results = self.collection.query(
             query_texts=[question],
-            n_results=3
+            n_results=n_results or self.collection.count()
         )
 
         documents = results.get("documents", [[]])[0]

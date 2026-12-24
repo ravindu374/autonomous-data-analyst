@@ -6,8 +6,8 @@ from database.query_executor import run_query
 TABLE_DESCRIPTIONS = {
     "customers": "stores customer personal and demographic information",
     "orders": "stores customer order transactions",
-    "order_items": "stores individual items within each order including quantity and price",
-    "products": "contains product details such as name, category, and pricing",
+    "order_items": "stores one row per item in each order, with its product, seller, price and shipping cost",
+    "products": "contains product details such as category, weight and size (no product name or price; prices are in order_items)",
     "payments": "stores payment transactions for each order including method and amount",
     "sellers": "stores the marketplace sellers and where they are located (city, state, zip code prefix)",
     "order_reviews": "stores customer review scores from 1 to 5 and review comments for each order",
