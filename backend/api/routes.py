@@ -14,6 +14,7 @@ from services.sql_generator import validate_sql
 from services.intent_analyzer import analyze_intent
 from services.sql_fixer import fix_sql
 from services.sql_safety import REJECTION_PREFIX
+from services.classic_pipeline import answer_question
 
 router = APIRouter()
 
@@ -101,47 +102,6 @@ def generate_sql_query(request: ChatRequest):
 
 @router.post("/ask-database")
 def ask_database(request: ChatRequest):
-
-    intent = analyze_intent(request.question)
-
-    # Step 1: get relevant schema
-    schema = schema_service.get_relevant_schema(request.question)
-
-    # Step 2: generate SQL
-    sql = generate_sql(
-        request.question,
-        "\n".join(schema["schema_text"]),
-        intent
-    )
-
-    # Step 2.5: validate/fix SQL
-    sql = validate_sql(sql, schema["tables"])
-
-    # Step 3: execute SQL
-    result = run_query(sql)
-    print("SQL RESULT:", result)
-
-    # Step 4: auto-fix if error (but never try to "fix" a deliberately blocked write query)
-    if "error" in result and not result["error"].startswith(REJECTION_PREFIX):
-        print("SQL failed, attempting fix...")
-
-        fixed_sql = fix_sql(
-            request.question,
-            "\n".join(schema["schema_text"]),
-            sql,
-            result["error"]
-        )
-
-        result = run_query(fixed_sql)
-        sql = fixed_sql  # update final SQL
-
-
-    # Step 5: explain result
-    explanation = explain_result(request.question, sql, result)
-
-    return {
-        "tables": schema["tables"],
-        "sql": sql,
-        "result": result,
-        "explanation": explanation
-    }
+    # The steps live in services/classic_pipeline.py, so the evaluation
+    # script runs exactly the same code as this route.
+    return answer_question(request.question)
