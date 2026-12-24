@@ -8,7 +8,13 @@ TABLE_DESCRIPTIONS = {
     "orders": "stores customer order transactions",
     "order_items": "stores individual items within each order including quantity and price",
     "products": "contains product details such as name, category, and pricing",
-    "payments": "stores payment transactions for each order including method and amount"
+    "payments": "stores payment transactions for each order including method and amount",
+    "sellers": "stores the marketplace sellers and where they are located (city, state, zip code prefix)",
+    "order_reviews": "stores customer review scores from 1 to 5 and review comments for each order",
+    "category_translation": "translates the Portuguese product category names into English",
+    "geolocation": "stores latitude and longitude for Brazilian zip code prefixes",
+    "marketing_qualified_leads": "stores businesses that asked to become sellers and the marketing channel they came from",
+    "closed_deals": "stores leads that signed up and became sellers, with their business segment and lead type"
 }
 
 TABLE_RELATIONSHIPS = {
@@ -16,7 +22,13 @@ TABLE_RELATIONSHIPS = {
     "order_items": "Each order item belongs to an order via order_id and references a product via product_id",
     "payments": "Each payment is associated with an order via order_id",
     "customers": "Customers can have multiple orders",
-    "products": "Products can appear in multiple order items"
+    "products": "Products can appear in multiple order items",
+    "sellers": "Each seller is linked to order items via seller_id",
+    "order_reviews": "Each review belongs to an order via order_id",
+    "category_translation": "Each Portuguese category name links to products via product_category_name",
+    "geolocation": "Links to customers and sellers via the zip code prefix, with many rows per prefix",
+    "marketing_qualified_leads": "Each lead can become one closed deal via mql_id",
+    "closed_deals": "Each deal belongs to a lead via mql_id and may match a seller via seller_id"
 }
 
 
