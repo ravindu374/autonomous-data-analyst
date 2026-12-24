@@ -17,6 +17,7 @@ from itertools import product
 
 import sqlglot
 from sqlglot import exp
+from sqlglot.optimizer.qualify import qualify
 
 CENT = Decimal("0.01")
 MAX_COLUMN_MATCHES = 10_000  # how many column pairings to try before giving up
@@ -86,6 +87,22 @@ def tables_used(sql):
         return None
     ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
     return sorted({t.name for t in tree.find_all(exp.Table)} - ctes)
+
+
+def columns_used(sql, schema):
+    """'table.column' for every real column a query uses.
+
+    schema maps each table to its columns, {table: {column: type}}; it lets
+    sqlglot work out which table an unqualified column belongs to.
+    """
+    tree = qualify(_parse(sql), schema=schema, dialect="postgres", validate_qualify_columns=False)
+    alias_to_table = {t.alias_or_name: t.name for t in tree.find_all(exp.Table)}
+    found = set()
+    for col in tree.find_all(exp.Column):
+        table = alias_to_table.get(col.table)
+        if table in schema and col.name in schema[table]:
+            found.add(f"{table}.{col.name}")
+    return found
 
 
 def text_values(sql):

@@ -3,7 +3,7 @@
 """
 from decimal import Decimal
 
-from eval.scoring import error_label, rows_match, tables_used, text_values
+from eval.scoring import columns_used, error_label, rows_match, tables_used, text_values
 
 GOLD = [("SP", 41746), ("RJ", 12852)]
 
@@ -50,6 +50,27 @@ def test_tables_used_skips_subquery_and_cte_names():
     sql = "WITH t AS (SELECT * FROM orders) SELECT * FROM t JOIN customers c ON true"
     assert tables_used(sql) == ["customers", "orders"]
     assert tables_used("this is not sql (") is None or tables_used("this is not sql (") == []
+
+
+SCHEMA = {
+    "orders": {"order_id": "TEXT", "customer_id": "TEXT", "order_status": "TEXT"},
+    "customers": {"customer_id": "TEXT", "customer_state": "TEXT"},
+    "order_items": {"order_id": "TEXT", "price": "NUMERIC"},
+}
+
+
+def test_columns_used_resolves_aliases_and_unqualified_columns():
+    sql = ("SELECT customer_state, COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id "
+           "WHERE order_status = 'delivered' GROUP BY customer_state")
+    assert columns_used(sql, SCHEMA) == {
+        "customers.customer_state", "customers.customer_id", "orders.customer_id", "orders.order_status",
+    }
+
+
+def test_columns_used_looks_inside_subqueries():
+    sql = ("SELECT COUNT(*) FROM orders o WHERE NOT EXISTS "
+           "(SELECT 1 FROM order_items oi WHERE oi.order_id = o.order_id)")
+    assert columns_used(sql, SCHEMA) == {"orders.order_id", "order_items.order_id"}
 
 
 def test_text_values_skip_dates_numbers_and_time_spans():

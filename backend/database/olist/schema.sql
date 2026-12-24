@@ -145,13 +145,13 @@ COMMENT ON COLUMN customers.customer_id IS 'Customer record for one order. Joins
 COMMENT ON COLUMN customers.customer_unique_id IS 'The real person. Someone who ordered 3 times has 3 customer_id values but one customer_unique_id. Use it for repeat-customer questions.';
 COMMENT ON COLUMN customers.customer_zip_code_prefix IS 'First 5 digits of the Brazilian zip code, as text with leading zeros, e.g. 01151. Matches geolocation.geolocation_zip_code_prefix.';
 COMMENT ON COLUMN customers.customer_city IS 'City name in lower case without accents, e.g. sao paulo, rio de janeiro.';
-COMMENT ON COLUMN customers.customer_state IS 'Two-letter Brazilian state code, e.g. SP = Sao Paulo, RJ = Rio de Janeiro, MG = Minas Gerais.';
+COMMENT ON COLUMN customers.customer_state IS 'Two-letter Brazilian state code, e.g. SP = Sao Paulo, RJ = Rio de Janeiro, MG = Minas Gerais. Use this column for questions about customer states; no join to geolocation is needed.';
 
 COMMENT ON TABLE sellers IS 'Sellers on the Olist marketplace that appear in order_items (3,095 rows).';
 COMMENT ON COLUMN sellers.seller_id IS 'Seller ID. Joins to order_items.seller_id and closed_deals.seller_id.';
 COMMENT ON COLUMN sellers.seller_zip_code_prefix IS 'First 5 digits of the seller zip code, as text with leading zeros.';
 COMMENT ON COLUMN sellers.seller_city IS 'City name, mostly lower case without accents. Some values are messy, e.g. "sbc/sp" or "sao paulo / sao paulo".';
-COMMENT ON COLUMN sellers.seller_state IS 'Two-letter Brazilian state code, e.g. SP, PR, MG.';
+COMMENT ON COLUMN sellers.seller_state IS 'Two-letter Brazilian state code, e.g. SP = Sao Paulo, PR = Parana, MG = Minas Gerais. Use this column for questions about seller states; no join to geolocation is needed.';
 
 COMMENT ON TABLE products IS 'One row per product. There is no product name and no price here: prices are in order_items.price.';
 COMMENT ON COLUMN products.product_id IS 'Product ID. Joins to order_items.product_id.';
@@ -167,12 +167,12 @@ COMMENT ON COLUMN products.product_width_cm IS 'Width in centimetres.';
 COMMENT ON TABLE orders IS 'One row per order, placed between September 2016 and October 2018 (99,441 rows).';
 COMMENT ON COLUMN orders.order_id IS 'Order ID. Joins to order_items, payments and order_reviews.';
 COMMENT ON COLUMN orders.customer_id IS 'Joins to customers.customer_id.';
-COMMENT ON COLUMN orders.order_status IS 'Current state of the order: delivered, shipped, canceled, unavailable, invoiced, processing, created or approved.';
+COMMENT ON COLUMN orders.order_status IS 'Current state of the order: delivered, shipped, canceled, unavailable, invoiced, processing, created or approved. Delivered orders are the ones with order_status delivered.';
 COMMENT ON COLUMN orders.order_purchase_timestamp IS 'When the customer placed the order. Use it for orders per month or per year.';
 COMMENT ON COLUMN orders.order_approved_at IS 'When the payment was approved. Empty if it never was.';
 COMMENT ON COLUMN orders.order_delivered_carrier_date IS 'When the seller handed the order to the delivery company. Empty if not yet.';
 COMMENT ON COLUMN orders.order_delivered_customer_date IS 'When the customer received the order. Empty if not delivered.';
-COMMENT ON COLUMN orders.order_estimated_delivery_date IS 'Delivery date promised at purchase (the time is always 00:00). An order was late if order_delivered_customer_date is after this date.';
+COMMENT ON COLUMN orders.order_estimated_delivery_date IS 'Delivery date promised at purchase. Its time is always 00:00, so compare days, not timestamps: an order was late if order_delivered_customer_date::date is after order_estimated_delivery_date::date.';
 
 COMMENT ON TABLE order_items IS 'One row per item in an order: an order with 3 items has 3 rows. There is no quantity column; count the rows instead (112,650 rows).';
 COMMENT ON COLUMN order_items.order_id IS 'Joins to orders.order_id.';
