@@ -63,15 +63,40 @@ def build():
     return len(columns)
 
 
-def search(text, k=10):
-    """The k columns whose descriptions are closest in meaning to text."""
+def _query(texts, k):
+    """One list of the k closest columns for each text."""
     # Fetched on every call, so a rebuild is picked up without a restart.
     collection = schema_service.client.get_collection(COLLECTION)
-    found = collection.query(query_texts=[text], n_results=k)
+    found = collection.query(query_texts=list(texts), n_results=k)
     return [
-        {"id": i, **meta, "distance": round(dist, 4)}
-        for i, meta, dist in zip(found["ids"][0], found["metadatas"][0], found["distances"][0])
+        [{"id": i, **meta, "distance": round(dist, 4)} for i, meta, dist in zip(ids, metas, dists)]
+        for ids, metas, dists in zip(found["ids"], found["metadatas"], found["distances"])
     ]
+
+
+def search(text, k=10):
+    """The k columns whose descriptions are closest in meaning to text."""
+    return _query([text], k)[0]
+
+
+def search_keywords(question, keywords, k=5, with_question=False):
+    """CHESS context retrieval (Step 6): the k closest columns for each keyword, merged.
+
+    A column found by several searches keeps its best (smallest) distance.
+    The paper's code searches "question keyword" (with_question=True). Here
+    each keyword is searched alone by default: with the small MiniLM model the
+    question drowns out a one- or two-word keyword, so the paper's way found
+    only 5.9 different columns per question and covered 30/40 dev questions,
+    against 13.8 columns and 39/40 for keywords alone (results/retrieval_step6.json).
+    No keywords means one search with the question.
+    """
+    queries = [f"{question} {kw}" if with_question else kw for kw in keywords] or [question]
+    best = {}
+    for hits in _query(queries, k):
+        for hit in hits:
+            if hit["id"] not in best or hit["distance"] < best[hit["id"]]["distance"]:
+                best[hit["id"]] = hit
+    return sorted(best.values(), key=lambda h: h["distance"])
 
 
 if __name__ == "__main__":

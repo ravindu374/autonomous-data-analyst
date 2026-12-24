@@ -1,0 +1,470 @@
+{
+  "meta": {
+    "model": "qwen2.5:3b",
+    "temperature": 0,
+    "seed": 0,
+    "split": "dev"
+  },
+  "summary": {
+    "questions": 40,
+    "avg_keywords": 3.4,
+    "avg_seconds": 0.24,
+    "empty": []
+  },
+  "questions": [
+    {
+      "id": "q03",
+      "question": "How many sellers are there in each state?",
+      "keywords": [
+        "sellers",
+        "state"
+      ],
+      "raw": "{\"keywords\": [\"sellers\", \"state\"]}",
+      "seconds": 0.24
+    },
+    {
+      "id": "q05",
+      "question": "How many products have no category?",
+      "keywords": [
+        "products",
+        "no category"
+      ],
+      "raw": "{\"keywords\": [\"products\", \"no category\"]}",
+      "seconds": 0.17
+    },
+    {
+      "id": "q06",
+      "question": "What is the average review score?",
+      "keywords": [
+        "average",
+        "review score"
+      ],
+      "raw": "{\"keywords\": [\"average\", \"review score\"]}",
+      "seconds": 0.16
+    },
+    {
+      "id": "q08",
+      "question": "How many marketing leads came from each origin channel?",
+      "keywords": [
+        "marketing leads",
+        "origin channel"
+      ],
+      "raw": "{\"keywords\": [\"marketing leads\", \"origin channel\"]}",
+      "seconds": 0.17
+    },
+    {
+      "id": "q09",
+      "question": "How many different zip code prefixes have geolocation data?",
+      "keywords": [
+        "zip code prefixes",
+        "geolocation data"
+      ],
+      "raw": "{\"keywords\": [\"zip code prefixes\", \"geolocation data\"]}",
+      "seconds": 0.19
+    },
+    {
+      "id": "q12",
+      "question": "How many closed deals are there for each business type?",
+      "keywords": [
+        "closed deals",
+        "business type"
+      ],
+      "raw": "{\"keywords\": [\"closed deals\", \"business type\"]}",
+      "seconds": 0.17
+    },
+    {
+      "id": "q15",
+      "question": "How many order items were sold by sellers in each state?",
+      "keywords": [
+        "order items",
+        "sold",
+        "sellers",
+        "state"
+      ],
+      "raw": "{\"keywords\": [\"order items\", \"sold\", \" sellers\", \"state\"]}",
+      "seconds": 0.23
+    },
+    {
+      "id": "q17",
+      "question": "How many products are there in each product category, using the English category names?",
+      "keywords": [
+        "products",
+        "product category",
+        "English category names"
+      ],
+      "raw": "{\"keywords\": [\"products\", \"product category\", \"English category names\"]}",
+      "seconds": 0.22
+    },
+    {
+      "id": "q18",
+      "question": "What is the total payment value of orders placed in 2017?",
+      "keywords": [
+        "total payment value",
+        "orders",
+        "placed",
+        "2017"
+      ],
+      "raw": "{\"keywords\": [\"total payment value\", \"orders\", \"placed\", \"2017\"]}",
+      "seconds": 0.28
+    },
+    {
+      "id": "q20",
+      "question": "What is the average item price for each seller state?",
+      "keywords": [
+        "average item price",
+        "seller state"
+      ],
+      "raw": "{\"keywords\": [\"average item price\", \"seller state\"]}",
+      "seconds": 0.19
+    },
+    {
+      "id": "q22",
+      "question": "For each business segment, how many order items were sold by sellers from closed deals? Include only segments with at least one sale.",
+      "keywords": [
+        "business segment",
+        "order items",
+        "sold",
+        "sellers",
+        "closed deals"
+      ],
+      "raw": "{\"keywords\": [\"business segment\", \"order items\", \"sold\", \"sellers\", \"closed deals\"]}",
+      "seconds": 0.31
+    },
+    {
+      "id": "q23",
+      "question": "How many sellers recruited through closed deals made at least one sale?",
+      "keywords": [
+        "sellers",
+        "recruited",
+        "closed deals",
+        "made",
+        "sales"
+      ],
+      "raw": "{\"keywords\": [\"sellers\", \"recruited\", \"closed deals\", \"made\", \"sales\"]}",
+      "seconds": 0.31
+    },
+    {
+      "id": "q25",
+      "question": "What is the total item price for each customer state?",
+      "keywords": [
+        "total item price",
+        "customer state"
+      ],
+      "raw": "{\"keywords\": [\"total item price\", \"customer state\"]}",
+      "seconds": 0.19
+    },
+    {
+      "id": "q26",
+      "question": "How many items in each product category were bought by customers in São Paulo state? Use the English category names.",
+      "keywords": [
+        "items",
+        "product category",
+        "bought",
+        "customers",
+        "São Paulo state",
+        "English category names"
+      ],
+      "raw": "{\"keywords\": [\"items\", \"product category\", \"bought\", \"customers\", \"São Paulo state\", \"English category names\"]}",
+      "seconds": 0.38
+    },
+    {
+      "id": "q29",
+      "question": "For each customer state, how many order items were sold by a seller located in the same state as the customer?",
+      "keywords": [
+        "customer state",
+        "order items",
+        "seller",
+        "same state"
+      ],
+      "raw": "{\"keywords\": [\"customer state\", \"order items\", \"seller\", \"same state\"]}",
+      "seconds": 0.25
+    },
+    {
+      "id": "q30",
+      "question": "How many sellers have sold items to customers in more than 10 different states?",
+      "keywords": [
+        "sellers",
+        "sold",
+        "items",
+        "customers",
+        "different states"
+      ],
+      "raw": "{\"keywords\": [\"sellers\", \"sold\", \"items\", \"customers\", \"different states\"]}",
+      "seconds": 0.28
+    },
+    {
+      "id": "q32",
+      "question": "What is the total item price of delivered orders for each seller state?",
+      "keywords": [
+        "total item price",
+        "delivered orders",
+        "seller state"
+      ],
+      "raw": "{\"keywords\": [\"total item price\", \"delivered orders\", \"seller state\"]}",
+      "seconds": 0.24
+    },
+    {
+      "id": "q36",
+      "question": "How many 1-star reviews did customers in each state give?",
+      "keywords": [
+        "1-star reviews",
+        "customers",
+        "state"
+      ],
+      "raw": "{\"keywords\": [\"1-star reviews\", \"customers\", \"state\"]}",
+      "seconds": 0.2
+    },
+    {
+      "id": "q38",
+      "question": "How many order items were sold to customers in each state by sellers who came from paid search leads?",
+      "keywords": [
+        "order items",
+        "sold",
+        "customers",
+        "state",
+        "sellers",
+        "paid search leads"
+      ],
+      "raw": "{\"keywords\": [\"order items\", \"sold\", \"customers\", \"state\", \"sellers\", \"paid search leads\"]}",
+      "seconds": 0.34
+    },
+    {
+      "id": "q39",
+      "question": "How many orders were placed in each year?",
+      "keywords": [
+        "orders",
+        "placed",
+        "year"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"placed\", \"year\"]}",
+      "seconds": 0.18
+    },
+    {
+      "id": "q41",
+      "question": "How many orders reached the customer on a later day than the estimated delivery date?",
+      "keywords": [
+        "orders",
+        "reached",
+        "customer",
+        "later",
+        "estimated delivery date"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"reached\", \"customer\", \"later\", \"estimated delivery date\"]}",
+      "seconds": 0.29
+    },
+    {
+      "id": "q42",
+      "question": "For delivered orders, what is the average number of calendar days between the purchase date and the date the customer received the order?",
+      "keywords": [
+        "average",
+        "number of calendar days",
+        "purchase date",
+        "date the customer received the order"
+      ],
+      "raw": "{\"keywords\": [\"average\", \"number of calendar days\", \"purchase date\", \"date the customer received the order\"]}",
+      "seconds": 0.33
+    },
+    {
+      "id": "q44",
+      "question": "How many leads made their first contact in each month of 2018? Give the month number and the number of leads.",
+      "keywords": [
+        "leads",
+        "first contact",
+        "each month",
+        "2018",
+        "month number"
+      ],
+      "raw": "{\"keywords\": [\"leads\", \"first contact\", \"each month\", \"2018\", \"month number\", \"leads\"]}",
+      "seconds": 0.36
+    },
+    {
+      "id": "q48",
+      "question": "On average, how many calendar days passed between a lead's first contact and the day its deal was won?",
+      "keywords": [
+        "calendar days",
+        "passed",
+        "lead's first contact",
+        "deal was won"
+      ],
+      "raw": "{\"keywords\": [\"calendar days\", \"passed\", \"lead's first contact\", \"deal was won\"]}",
+      "seconds": 0.29
+    },
+    {
+      "id": "q50",
+      "question": "What are the top 5 product categories by total item price? Use the English category names.",
+      "keywords": [
+        "top",
+        "product categories",
+        "total item price",
+        "English category names"
+      ],
+      "raw": "{\"keywords\": [\"top\", \"product categories\", \"total item price\", \"English category names\"]}",
+      "seconds": 0.3
+    },
+    {
+      "id": "q52",
+      "question": "In which month of 2018 was the total payment value of the orders placed highest? Give the month number and the total.",
+      "keywords": [
+        "total payment value",
+        "orders",
+        "placed",
+        "highest",
+        "month number",
+        "month"
+      ],
+      "raw": "{\"keywords\": [\"total payment value\", \"orders\", \"placed\", \"highest\", \"month number\", \"month\"]}",
+      "seconds": 0.36
+    },
+    {
+      "id": "q54",
+      "question": "Which payment type has the highest average payment value?",
+      "keywords": [
+        "payment type",
+        "highest",
+        "average payment value"
+      ],
+      "raw": "{\"keywords\": [\"payment type\", \"highest\", \"average payment value\"]}",
+      "seconds": 0.22
+    },
+    {
+      "id": "q55",
+      "question": "Which 5 business segments have the most closed deals?",
+      "keywords": [
+        "business segments",
+        "most closed deals"
+      ],
+      "raw": "{\"keywords\": [\"business segments\", \"most closed deals\"]}",
+      "seconds": 0.18
+    },
+    {
+      "id": "q58",
+      "question": "How many orders were cancelled?",
+      "keywords": [
+        "orders",
+        "cancelled"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"cancelled\"]}",
+      "seconds": 0.15
+    },
+    {
+      "id": "q60",
+      "question": "How many sellers are based in Rio de Janeiro state?",
+      "keywords": [
+        "sellers",
+        "based",
+        "Rio de Janeiro state"
+      ],
+      "raw": "{\"keywords\": [\"sellers\", \"based\", \"Rio de Janeiro state\"]}",
+      "seconds": 0.23
+    },
+    {
+      "id": "q64",
+      "question": "How many closed deals are in the home decor segment?",
+      "keywords": [
+        "closed deals",
+        "home decor"
+      ],
+      "raw": "{\"keywords\": [\"closed deals\", \"home decor\"]}",
+      "seconds": 0.17
+    },
+    {
+      "id": "q66",
+      "question": "How many different orders were paid at least partly by debit card?",
+      "keywords": [
+        "orders",
+        "paid",
+        "debit card"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"paid\", \"debit card\"]}",
+      "seconds": 0.2
+    },
+    {
+      "id": "q67",
+      "question": "How many orders were placed by customers in Minas Gerais?",
+      "keywords": [
+        "orders",
+        "placed",
+        "customers",
+        "Minas Gerais"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"placed\", \"customers\", \"Minas Gerais\"]}",
+      "seconds": 0.25
+    },
+    {
+      "id": "q68",
+      "question": "How many closed deals were with online medium businesses?",
+      "keywords": [
+        "closed deals",
+        "online medium businesses"
+      ],
+      "raw": "{\"keywords\": [\"closed deals\", \"online medium businesses\"]}",
+      "seconds": 0.18
+    },
+    {
+      "id": "q69",
+      "question": "How many products are in the computers accessories category?",
+      "keywords": [
+        "products",
+        "computers accessories",
+        "category"
+      ],
+      "raw": "{\"keywords\": [\"products\", \"computers accessories\", \"category\"]}",
+      "seconds": 0.21
+    },
+    {
+      "id": "q71",
+      "question": "How many different people placed more than one order?",
+      "keywords": [
+        "different people",
+        "placed",
+        "more than one order"
+      ],
+      "raw": "{\"keywords\": [\"different people\", \"placed\", \"more than one order\"]}",
+      "seconds": 0.23
+    },
+    {
+      "id": "q73",
+      "question": "How many orders have no items?",
+      "keywords": [
+        "orders",
+        "no items"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"no items\"]}",
+      "seconds": 0.15
+    },
+    {
+      "id": "q74",
+      "question": "How many products belong to a category that has no English translation?",
+      "keywords": [
+        "products",
+        "category",
+        "no English translation"
+      ],
+      "raw": "{\"keywords\": [\"products\", \"category\", \"no English translation\"]}",
+      "seconds": 0.2
+    },
+    {
+      "id": "q75",
+      "question": "How many customer records have a zip code prefix that has no geolocation data?",
+      "keywords": [
+        "customer records",
+        "zip code prefix",
+        "no geolocation data"
+      ],
+      "raw": "{\"keywords\": [\"customer records\", \"zip code prefix\", \"no geolocation data\"]}",
+      "seconds": 0.25
+    },
+    {
+      "id": "q79",
+      "question": "How many orders had total payments of more than 1000 BRL?",
+      "keywords": [
+        "orders",
+        "total payments",
+        "more than",
+        "1000 BRL"
+      ],
+      "raw": "{\"keywords\": [\"orders\", \"total payments\", \"more than\", \"1000 BRL\"]}",
+      "seconds": 0.3
+    }
+  ]
+}
