@@ -1,0 +1,259 @@
+r"""Score a pipeline on the test questions.
+
+Run it from the backend folder:
+    .\venv\Scripts\python.exe -m eval.run_eval --name baseline_a
+    .\venv\Scripts\python.exe -m eval.run_eval --pipeline gold --name gold_check
+
+The second line is a self-test: it answers every question with its own gold
+SQL, so it must score 100%.
+
+Only the 40 dev questions run. The 40 test questions need --split test
+--final and are run once, at the very end (Step 12).
+
+Every run uses temperature 0 by default: the model always picks its most
+likely next word, so running the same thing twice gives the same score.
+
+Writes eval/results/<name>.json (keep it: it is the evidence) and a
+readable eval/reports/<name>.md.
+"""
+import argparse
+import contextlib
+import io
+import json
+import subprocess
+import time
+from collections import Counter, defaultdict
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+from database.query_executor import run_query
+from eval.scoring import error_label, rows_match, tables_used
+from services import ai_service, classic_pipeline, intent_analyzer, result_explainer, sql_fixer, sql_generator
+
+HERE = Path(__file__).resolve().parent
+RESULTS = HERE / "results"
+REPORTS = HERE / "reports"
+CATEGORIES = ["simple", "join2", "join3", "date", "ranking", "value", "tricky"]
+
+
+class CountingLLM:
+    """Stands in for the app's shared llm object: counts each call, then passes it on."""
+
+    def __init__(self, llm):
+        self.llm = llm
+        self.calls = 0
+
+    def invoke(self, *args, **kwargs):
+        self.calls += 1
+        return self.llm.invoke(*args, **kwargs)
+
+
+def setup_llm(temperature):
+    ai_service.llm.temperature = temperature
+    ai_service.llm.seed = 0
+    counter = CountingLLM(ai_service.llm)
+    for module in (ai_service, intent_analyzer, sql_generator, sql_fixer, result_explainer):
+        module.llm = counter
+    return counter
+
+
+# A pipeline takes one question (a dict from questions.yaml) and returns the
+# final SQL, the tables it was shown, and the result of running the SQL.
+def classic(q):
+    out = classic_pipeline.answer_question(q["question"], explain=False)
+    return {"sql": out["sql"], "tables": out["tables"], "result": out["result"]}
+
+
+def gold(q):
+    return {"sql": q["sql"], "tables": tables_used(q["sql"]), "result": run_query(q["sql"])}
+
+
+PIPELINES = {"classic": classic, "gold": gold}
+
+
+def load_questions(split, ids):
+    questions = yaml.safe_load((HERE / "questions.yaml").read_text(encoding="utf-8-sig"))
+    chosen = set(json.loads((HERE / "split.json").read_text(encoding="utf-8"))[split])
+    if ids:
+        unknown = set(ids) - chosen
+        if unknown:
+            raise SystemExit(f"Not in the {split} split: {', '.join(sorted(unknown))}")
+        chosen = set(ids)
+    return [q for q in questions if q["id"] in chosen]
+
+
+def score_one(q, pipeline, counter):
+    gold_result = run_query(q["sql"])
+    if "error" in gold_result:
+        raise SystemExit(f"{q['id']}: the gold SQL failed: {gold_result['error']}")
+
+    calls_before, start = counter.calls, time.time()
+    log = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(log):
+            out = pipeline(q)
+        crash = None
+    except Exception as e:  # keep going: one broken question should not stop the run
+        out, crash = {"sql": None, "tables": [], "result": {"error": str(e)}}, f"{type(e).__name__}: {e}"
+    seconds = time.time() - start
+
+    result = out["result"]
+    error = result.get("error")
+    pred_rows = [] if error else result["rows"]
+    correct = error is None and rows_match(gold_result["rows"], pred_rows)
+    relaxed = error is None and rows_match(gold_result["rows"], pred_rows, allow_extra_columns=True)
+    gold_tables = tables_used(q["sql"]) or []
+
+    if correct:
+        label = "correct"
+    elif crash:
+        label = "crash"
+    else:
+        label = error_label(error, q["sql"], out["sql"], out["tables"])
+
+    record = {
+        "id": q["id"],
+        "category": q["category"],
+        "question": q["question"],
+        "gold_sql": q["sql"].strip(),
+        "sql": out["sql"],
+        "correct": correct,
+        "correct_relaxed": relaxed,
+        "label": label,
+        "error": crash or error,
+        "rows": len(pred_rows),
+        "gold_rows": len(gold_result["rows"]),
+        "tables_shown": out["tables"],
+        "gold_tables": gold_tables,
+        "all_gold_tables_shown": set(gold_tables) <= set(out["tables"] or []),
+        "seconds": round(seconds, 2),
+        "llm_calls": counter.calls - calls_before,
+    }
+    return record, log.getvalue()
+
+
+def summarize(records):
+    n = len(records)
+    by_category = defaultdict(lambda: {"n": 0, "correct": 0, "correct_relaxed": 0})
+    for r in records:
+        c = by_category[r["category"]]
+        c["n"] += 1
+        c["correct"] += r["correct"]
+        c["correct_relaxed"] += r["correct_relaxed"]
+    return {
+        "questions": n,
+        "correct": sum(r["correct"] for r in records),
+        "correct_relaxed": sum(r["correct_relaxed"] for r in records),
+        "accuracy": round(100 * sum(r["correct"] for r in records) / n, 1),
+        "accuracy_relaxed": round(100 * sum(r["correct_relaxed"] for r in records) / n, 1),
+        "all_gold_tables_shown": sum(r["all_gold_tables_shown"] for r in records),
+        "avg_seconds": round(sum(r["seconds"] for r in records) / n, 1),
+        "avg_llm_calls": round(sum(r["llm_calls"] for r in records) / n, 2),
+        "labels": dict(Counter(r["label"] for r in records).most_common()),
+        "by_category": {c: by_category[c] for c in CATEGORIES if c in by_category},
+    }
+
+
+def report_markdown(meta, summary, records):
+    s = summary
+    lines = [
+        f"# {meta['name']}", "",
+        f"Pipeline `{meta['pipeline']}`, {meta['split']} split, temperature {meta['temperature']}, "
+        f"commit {meta['commit']}, {meta['started']}.", "",
+        f"- **Execution accuracy:** {s['correct']}/{s['questions']} = {s['accuracy']}%",
+        f"- **Relaxed (extra columns allowed):** {s['correct_relaxed']}/{s['questions']} = {s['accuracy_relaxed']}%",
+        f"- **All needed tables shown to the model:** {s['all_gold_tables_shown']}/{s['questions']}",
+        f"- **Average:** {s['avg_seconds']} s and {s['avg_llm_calls']} LLM calls per question", "",
+        "| category | questions | correct | relaxed |", "|---|---|---|---|",
+    ]
+    lines += [f"| {c} | {v['n']} | {v['correct']} | {v['correct_relaxed']} |" for c, v in s["by_category"].items()]
+    lines += ["", "| label | count |", "|---|---|"] + [f"| {k} | {v} |" for k, v in s["labels"].items()]
+    lines += ["", "## Wrong answers", ""]
+    for r in records:
+        if r["correct"]:
+            continue
+        lines += [
+            f"### {r['id']} ({r['category']}): {r['label']}", "", f"**{r['question']}**", "",
+            f"Tables shown: {', '.join(r['tables_shown'] or [])}. Needed: {', '.join(r['gold_tables'])}.", "",
+            "App SQL:", "```sql", (r["sql"] or "").strip(), "```", "",
+            "Gold SQL:", "```sql", r["gold_sql"], "```", "",
+        ]
+        if r["error"]:
+            lines += [f"Error: `{r['error'].splitlines()[0]}`", ""]
+        else:
+            lines += [f"Returned {r['rows']} rows; gold has {r['gold_rows']}.", ""]
+    return "\n".join(lines)
+
+
+def git_commit():
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE, check=True
+        ).stdout.strip()
+    except Exception:
+        return "unknown"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Score a pipeline on the test questions.")
+    parser.add_argument("--name", required=True, help="name of this run, e.g. baseline_a")
+    parser.add_argument("--pipeline", default="classic", choices=sorted(PIPELINES))
+    parser.add_argument("--split", default="dev", choices=["dev", "test"])
+    parser.add_argument("--final", action="store_true", help="needed to run the test split")
+    parser.add_argument("--ids", help="only these questions, e.g. q03,q05")
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--overwrite", action="store_true", help="replace an existing result with this name")
+    args = parser.parse_args()
+
+    if args.split == "test" and not args.final:
+        raise SystemExit("The test split runs once, at the end. Add --final if this is that run.")
+    out_json = RESULTS / f"{args.name}.json"
+    if out_json.exists() and not args.overwrite:
+        raise SystemExit(f"{out_json.name} already exists. Use another --name, or --overwrite.")
+
+    questions = load_questions(args.split, args.ids.split(",") if args.ids else None)
+    counter = setup_llm(args.temperature)
+    pipeline = PIPELINES[args.pipeline]
+    meta = {
+        "name": args.name,
+        "pipeline": args.pipeline,
+        "split": args.split,
+        "temperature": args.temperature,
+        "model": ai_service.llm.llm.model,
+        "commit": git_commit(),
+        "started": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    }
+    print(f"{args.name}: {len(questions)} {args.split} questions, pipeline {args.pipeline}, "
+          f"model {meta['model']}, temperature {args.temperature}\n")
+
+    records, logs = [], []
+    for i, q in enumerate(questions, 1):
+        record, log = score_one(q, pipeline, counter)
+        records.append(record)
+        logs.append(f"===== {q['id']}: {q['question']}\n{log}")
+        verdict = "OK  " if record["correct"] else "FAIL"
+        print(f"[{i:>2}/{len(questions)}] {q['id']} {q['category']:<8} {verdict} "
+              f"{record['seconds']:>5.1f}s {record['llm_calls']} calls  {'' if record['correct'] else record['label']}")
+
+    summary = summarize(records)
+    RESULTS.mkdir(exist_ok=True)
+    REPORTS.mkdir(exist_ok=True)
+    out_json.write_text(json.dumps({**meta, "summary": summary, "questions": records}, indent=2, default=str),
+                        encoding="utf-8")
+    (REPORTS / f"{args.name}.md").write_text(report_markdown(meta, summary, records), encoding="utf-8")
+    (REPORTS / f"{args.name}.log").write_text("\n".join(logs), encoding="utf-8")
+
+    s = summary
+    print(f"\nExecution accuracy: {s['correct']}/{s['questions']} = {s['accuracy']}%   "
+          f"relaxed: {s['correct_relaxed']}/{s['questions']} = {s['accuracy_relaxed']}%")
+    print(f"All needed tables shown: {s['all_gold_tables_shown']}/{s['questions']}   "
+          f"average {s['avg_seconds']} s, {s['avg_llm_calls']} LLM calls")
+    print("By category: " + ", ".join(f"{c} {v['correct']}/{v['n']}" for c, v in s["by_category"].items()))
+    print("Labels: " + ", ".join(f"{k} {v}" for k, v in s["labels"].items()))
+    print(f"\nSaved {out_json} and {REPORTS / (args.name + '.md')}")
+
+
+if __name__ == "__main__":
+    main()

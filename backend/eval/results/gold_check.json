@@ -1,0 +1,1009 @@
+{
+  "name": "gold_check",
+  "pipeline": "gold",
+  "split": "dev",
+  "temperature": 0.0,
+  "model": "llama3",
+  "commit": "d71e9a3",
+  "started": "2026-12-24 22:59",
+  "summary": {
+    "questions": 40,
+    "correct": 40,
+    "correct_relaxed": 40,
+    "accuracy": 100.0,
+    "accuracy_relaxed": 100.0,
+    "all_gold_tables_shown": 40,
+    "avg_seconds": 0.1,
+    "avg_llm_calls": 0.0,
+    "labels": {
+      "correct": 40
+    },
+    "by_category": {
+      "simple": {
+        "n": 6,
+        "correct": 6,
+        "correct_relaxed": 6
+      },
+      "join2": {
+        "n": 6,
+        "correct": 6,
+        "correct_relaxed": 6
+      },
+      "join3": {
+        "n": 7,
+        "correct": 7,
+        "correct_relaxed": 7
+      },
+      "date": {
+        "n": 5,
+        "correct": 5,
+        "correct_relaxed": 5
+      },
+      "ranking": {
+        "n": 4,
+        "correct": 4,
+        "correct_relaxed": 4
+      },
+      "value": {
+        "n": 7,
+        "correct": 7,
+        "correct_relaxed": 7
+      },
+      "tricky": {
+        "n": 5,
+        "correct": 5,
+        "correct_relaxed": 5
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "q03",
+      "category": "simple",
+      "question": "How many sellers are there in each state?",
+      "gold_sql": "SELECT seller_state, COUNT(*) AS sellers\nFROM sellers\nGROUP BY seller_state",
+      "sql": "SELECT seller_state, COUNT(*) AS sellers\nFROM sellers\nGROUP BY seller_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 23,
+      "gold_rows": 23,
+      "tables_shown": [
+        "sellers"
+      ],
+      "gold_tables": [
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.02,
+      "llm_calls": 0
+    },
+    {
+      "id": "q05",
+      "category": "simple",
+      "question": "How many products have no category?",
+      "gold_sql": "SELECT COUNT(*) AS products\nFROM products\nWHERE product_category_name IS NULL",
+      "sql": "SELECT COUNT(*) AS products\nFROM products\nWHERE product_category_name IS NULL\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "products"
+      ],
+      "gold_tables": [
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.02,
+      "llm_calls": 0
+    },
+    {
+      "id": "q06",
+      "category": "simple",
+      "question": "What is the average review score?",
+      "gold_sql": "SELECT AVG(review_score) AS avg_score\nFROM order_reviews",
+      "sql": "SELECT AVG(review_score) AS avg_score\nFROM order_reviews\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "order_reviews"
+      ],
+      "gold_tables": [
+        "order_reviews"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.01,
+      "llm_calls": 0
+    },
+    {
+      "id": "q08",
+      "category": "simple",
+      "question": "How many marketing leads came from each origin channel?",
+      "gold_sql": "SELECT origin, COUNT(*) AS leads\nFROM marketing_qualified_leads\nGROUP BY origin",
+      "sql": "SELECT origin, COUNT(*) AS leads\nFROM marketing_qualified_leads\nGROUP BY origin\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 11,
+      "gold_rows": 11,
+      "tables_shown": [
+        "marketing_qualified_leads"
+      ],
+      "gold_tables": [
+        "marketing_qualified_leads"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q09",
+      "category": "simple",
+      "question": "How many different zip code prefixes have geolocation data?",
+      "gold_sql": "SELECT COUNT(DISTINCT geolocation_zip_code_prefix) AS zip_prefixes\nFROM geolocation",
+      "sql": "SELECT COUNT(DISTINCT geolocation_zip_code_prefix) AS zip_prefixes\nFROM geolocation\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "geolocation"
+      ],
+      "gold_tables": [
+        "geolocation"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.16,
+      "llm_calls": 0
+    },
+    {
+      "id": "q12",
+      "category": "simple",
+      "question": "How many closed deals are there for each business type?",
+      "gold_sql": "SELECT business_type, COUNT(*) AS deals\nFROM closed_deals\nGROUP BY business_type",
+      "sql": "SELECT business_type, COUNT(*) AS deals\nFROM closed_deals\nGROUP BY business_type\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 4,
+      "gold_rows": 4,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q15",
+      "category": "join2",
+      "question": "How many order items were sold by sellers in each state?",
+      "gold_sql": "SELECT s.seller_state, COUNT(*) AS items\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state",
+      "sql": "SELECT s.seller_state, COUNT(*) AS items\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 23,
+      "gold_rows": 23,
+      "tables_shown": [
+        "order_items",
+        "sellers"
+      ],
+      "gold_tables": [
+        "order_items",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.06,
+      "llm_calls": 0
+    },
+    {
+      "id": "q17",
+      "category": "join2",
+      "question": "How many products are there in each product category, using the English category names?",
+      "gold_sql": "SELECT t.product_category_name_english, COUNT(*) AS products\nFROM products p\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english",
+      "sql": "SELECT t.product_category_name_english, COUNT(*) AS products\nFROM products p\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 71,
+      "gold_rows": 71,
+      "tables_shown": [
+        "category_translation",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.01,
+      "llm_calls": 0
+    },
+    {
+      "id": "q18",
+      "category": "join2",
+      "question": "What is the total payment value of orders placed in 2017?",
+      "gold_sql": "SELECT SUM(p.payment_value) AS total_payment_value\nFROM payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_purchase_timestamp >= '2017-01-01'\n  AND o.order_purchase_timestamp < '2018-01-01'",
+      "sql": "SELECT SUM(p.payment_value) AS total_payment_value\nFROM payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_purchase_timestamp >= '2017-01-01'\n  AND o.order_purchase_timestamp < '2018-01-01'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "orders",
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.06,
+      "llm_calls": 0
+    },
+    {
+      "id": "q20",
+      "category": "join2",
+      "question": "What is the average item price for each seller state?",
+      "gold_sql": "SELECT s.seller_state, AVG(oi.price) AS avg_item_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state",
+      "sql": "SELECT s.seller_state, AVG(oi.price) AS avg_item_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 23,
+      "gold_rows": 23,
+      "tables_shown": [
+        "order_items",
+        "sellers"
+      ],
+      "gold_tables": [
+        "order_items",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.07,
+      "llm_calls": 0
+    },
+    {
+      "id": "q22",
+      "category": "join2",
+      "question": "For each business segment, how many order items were sold by sellers from closed deals? Include only segments with at least one sale.",
+      "gold_sql": "SELECT d.business_segment, COUNT(*) AS items\nFROM closed_deals d\nJOIN order_items oi ON oi.seller_id = d.seller_id\nGROUP BY d.business_segment",
+      "sql": "SELECT d.business_segment, COUNT(*) AS items\nFROM closed_deals d\nJOIN order_items oi ON oi.seller_id = d.seller_id\nGROUP BY d.business_segment\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 29,
+      "gold_rows": 29,
+      "tables_shown": [
+        "closed_deals",
+        "order_items"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "order_items"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q23",
+      "category": "join2",
+      "question": "How many sellers recruited through closed deals made at least one sale?",
+      "gold_sql": "SELECT COUNT(DISTINCT d.seller_id) AS sellers\nFROM closed_deals d\nJOIN order_items oi ON oi.seller_id = d.seller_id",
+      "sql": "SELECT COUNT(DISTINCT d.seller_id) AS sellers\nFROM closed_deals d\nJOIN order_items oi ON oi.seller_id = d.seller_id\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals",
+        "order_items"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "order_items"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q25",
+      "category": "join3",
+      "question": "What is the total item price for each customer state?",
+      "gold_sql": "SELECT c.customer_state, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state",
+      "sql": "SELECT c.customer_state, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 27,
+      "gold_rows": 27,
+      "tables_shown": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.22,
+      "llm_calls": 0
+    },
+    {
+      "id": "q26",
+      "category": "join3",
+      "question": "How many items in each product category were bought by customers in S\u00e3o Paulo state? Use the English category names.",
+      "gold_sql": "SELECT t.product_category_name_english, COUNT(*) AS items\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN products p ON p.product_id = oi.product_id\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nWHERE c.customer_state = 'SP'\nGROUP BY t.product_category_name_english",
+      "sql": "SELECT t.product_category_name_english, COUNT(*) AS items\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN products p ON p.product_id = oi.product_id\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nWHERE c.customer_state = 'SP'\nGROUP BY t.product_category_name_english\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 70,
+      "gold_rows": 70,
+      "tables_shown": [
+        "category_translation",
+        "customers",
+        "order_items",
+        "orders",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "customers",
+        "order_items",
+        "orders",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.17,
+      "llm_calls": 0
+    },
+    {
+      "id": "q29",
+      "category": "join3",
+      "question": "For each customer state, how many order items were sold by a seller located in the same state as the customer?",
+      "gold_sql": "SELECT c.customer_state, COUNT(*) AS items\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN sellers s ON s.seller_id = oi.seller_id\nWHERE s.seller_state = c.customer_state\nGROUP BY c.customer_state",
+      "sql": "SELECT c.customer_state, COUNT(*) AS items\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN sellers s ON s.seller_id = oi.seller_id\nWHERE s.seller_state = c.customer_state\nGROUP BY c.customer_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 17,
+      "gold_rows": 17,
+      "tables_shown": [
+        "customers",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.24,
+      "llm_calls": 0
+    },
+    {
+      "id": "q30",
+      "category": "join3",
+      "question": "How many sellers have sold items to customers in more than 10 different states?",
+      "gold_sql": "SELECT COUNT(*) AS sellers\nFROM (\n    SELECT oi.seller_id\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN customers c ON c.customer_id = o.customer_id\n    GROUP BY oi.seller_id\n    HAVING COUNT(DISTINCT c.customer_state) > 10\n) AS wide_sellers",
+      "sql": "SELECT COUNT(*) AS sellers\nFROM (\n    SELECT oi.seller_id\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN customers c ON c.customer_id = o.customer_id\n    GROUP BY oi.seller_id\n    HAVING COUNT(DISTINCT c.customer_state) > 10\n) AS wide_sellers\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.81,
+      "llm_calls": 0
+    },
+    {
+      "id": "q32",
+      "category": "join3",
+      "question": "What is the total item price of delivered orders for each seller state?",
+      "gold_sql": "SELECT s.seller_state, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.order_status = 'delivered'\nGROUP BY s.seller_state",
+      "sql": "SELECT s.seller_state, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.order_status = 'delivered'\nGROUP BY s.seller_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 22,
+      "gold_rows": 22,
+      "tables_shown": [
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.16,
+      "llm_calls": 0
+    },
+    {
+      "id": "q36",
+      "category": "join3",
+      "question": "How many 1-star reviews did customers in each state give?",
+      "gold_sql": "SELECT c.customer_state, COUNT(*) AS one_star_reviews\nFROM order_reviews r\nJOIN orders o ON o.order_id = r.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE r.review_score = 1\nGROUP BY c.customer_state",
+      "sql": "SELECT c.customer_state, COUNT(*) AS one_star_reviews\nFROM order_reviews r\nJOIN orders o ON o.order_id = r.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE r.review_score = 1\nGROUP BY c.customer_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 27,
+      "gold_rows": 27,
+      "tables_shown": [
+        "customers",
+        "order_reviews",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_reviews",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.07,
+      "llm_calls": 0
+    },
+    {
+      "id": "q38",
+      "category": "join3",
+      "question": "How many order items were sold to customers in each state by sellers who came from paid search leads?",
+      "gold_sql": "SELECT c.customer_state, COUNT(*) AS items\nFROM marketing_qualified_leads m\nJOIN closed_deals d ON d.mql_id = m.mql_id\nJOIN order_items oi ON oi.seller_id = d.seller_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE m.origin = 'paid_search'\nGROUP BY c.customer_state",
+      "sql": "SELECT c.customer_state, COUNT(*) AS items\nFROM marketing_qualified_leads m\nJOIN closed_deals d ON d.mql_id = m.mql_id\nJOIN order_items oi ON oi.seller_id = d.seller_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE m.origin = 'paid_search'\nGROUP BY c.customer_state\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 24,
+      "gold_rows": 24,
+      "tables_shown": [
+        "closed_deals",
+        "customers",
+        "marketing_qualified_leads",
+        "order_items",
+        "orders"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "customers",
+        "marketing_qualified_leads",
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.03,
+      "llm_calls": 0
+    },
+    {
+      "id": "q39",
+      "category": "date",
+      "question": "How many orders were placed in each year?",
+      "gold_sql": "SELECT EXTRACT(YEAR FROM order_purchase_timestamp) AS year, COUNT(*) AS orders\nFROM orders\nGROUP BY 1",
+      "sql": "SELECT EXTRACT(YEAR FROM order_purchase_timestamp) AS year, COUNT(*) AS orders\nFROM orders\nGROUP BY 1\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 3,
+      "gold_rows": 3,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.04,
+      "llm_calls": 0
+    },
+    {
+      "id": "q41",
+      "category": "date",
+      "question": "How many orders reached the customer on a later day than the estimated delivery date?",
+      "gold_sql": "SELECT COUNT(*) AS late_orders\nFROM orders\nWHERE order_delivered_customer_date::date > order_estimated_delivery_date::date",
+      "sql": "SELECT COUNT(*) AS late_orders\nFROM orders\nWHERE order_delivered_customer_date::date > order_estimated_delivery_date::date\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.03,
+      "llm_calls": 0
+    },
+    {
+      "id": "q42",
+      "category": "date",
+      "question": "For delivered orders, what is the average number of calendar days between the purchase date and the date the customer received the order?",
+      "gold_sql": "SELECT AVG(order_delivered_customer_date::date - order_purchase_timestamp::date) AS avg_days\nFROM orders\nWHERE order_status = 'delivered'",
+      "sql": "SELECT AVG(order_delivered_customer_date::date - order_purchase_timestamp::date) AS avg_days\nFROM orders\nWHERE order_status = 'delivered'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.02,
+      "llm_calls": 0
+    },
+    {
+      "id": "q44",
+      "category": "date",
+      "question": "How many leads made their first contact in each month of 2018? Give the month number and the number of leads.",
+      "gold_sql": "SELECT EXTRACT(MONTH FROM first_contact_date) AS month, COUNT(*) AS leads\nFROM marketing_qualified_leads\nWHERE first_contact_date >= '2018-01-01'\n  AND first_contact_date < '2019-01-01'\nGROUP BY 1",
+      "sql": "SELECT EXTRACT(MONTH FROM first_contact_date) AS month, COUNT(*) AS leads\nFROM marketing_qualified_leads\nWHERE first_contact_date >= '2018-01-01'\n  AND first_contact_date < '2019-01-01'\nGROUP BY 1\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 5,
+      "gold_rows": 5,
+      "tables_shown": [
+        "marketing_qualified_leads"
+      ],
+      "gold_tables": [
+        "marketing_qualified_leads"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.01,
+      "llm_calls": 0
+    },
+    {
+      "id": "q48",
+      "category": "date",
+      "question": "On average, how many calendar days passed between a lead's first contact and the day its deal was won?",
+      "gold_sql": "SELECT AVG(d.won_date::date - m.first_contact_date) AS avg_days\nFROM closed_deals d\nJOIN marketing_qualified_leads m ON m.mql_id = d.mql_id",
+      "sql": "SELECT AVG(d.won_date::date - m.first_contact_date) AS avg_days\nFROM closed_deals d\nJOIN marketing_qualified_leads m ON m.mql_id = d.mql_id\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals",
+        "marketing_qualified_leads"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "marketing_qualified_leads"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q50",
+      "category": "ranking",
+      "question": "What are the top 5 product categories by total item price? Use the English category names.",
+      "gold_sql": "SELECT t.product_category_name_english, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY total_item_price DESC\nLIMIT 5",
+      "sql": "SELECT t.product_category_name_english, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY total_item_price DESC\nLIMIT 5\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 5,
+      "gold_rows": 5,
+      "tables_shown": [
+        "category_translation",
+        "order_items",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "order_items",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.13,
+      "llm_calls": 0
+    },
+    {
+      "id": "q52",
+      "category": "ranking",
+      "question": "In which month of 2018 was the total payment value of the orders placed highest? Give the month number and the total.",
+      "gold_sql": "SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,\n       SUM(p.payment_value) AS total_payment_value\nFROM payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_purchase_timestamp >= '2018-01-01'\n  AND o.order_purchase_timestamp < '2019-01-01'\nGROUP BY 1\nORDER BY total_payment_value DESC\nLIMIT 1",
+      "sql": "SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,\n       SUM(p.payment_value) AS total_payment_value\nFROM payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_purchase_timestamp >= '2018-01-01'\n  AND o.order_purchase_timestamp < '2019-01-01'\nGROUP BY 1\nORDER BY total_payment_value DESC\nLIMIT 1\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "orders",
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.1,
+      "llm_calls": 0
+    },
+    {
+      "id": "q54",
+      "category": "ranking",
+      "question": "Which payment type has the highest average payment value?",
+      "gold_sql": "SELECT payment_type, AVG(payment_value) AS avg_payment_value\nFROM payments\nGROUP BY payment_type\nORDER BY avg_payment_value DESC\nLIMIT 1",
+      "sql": "SELECT payment_type, AVG(payment_value) AS avg_payment_value\nFROM payments\nGROUP BY payment_type\nORDER BY avg_payment_value DESC\nLIMIT 1\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "payments"
+      ],
+      "gold_tables": [
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.03,
+      "llm_calls": 0
+    },
+    {
+      "id": "q55",
+      "category": "ranking",
+      "question": "Which 5 business segments have the most closed deals?",
+      "gold_sql": "SELECT business_segment, COUNT(*) AS deals\nFROM closed_deals\nGROUP BY business_segment\nORDER BY deals DESC\nLIMIT 5",
+      "sql": "SELECT business_segment, COUNT(*) AS deals\nFROM closed_deals\nGROUP BY business_segment\nORDER BY deals DESC\nLIMIT 5\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 5,
+      "gold_rows": 5,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q58",
+      "category": "value",
+      "question": "How many orders were cancelled?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM orders\nWHERE order_status = 'canceled'",
+      "sql": "SELECT COUNT(*) AS orders\nFROM orders\nWHERE order_status = 'canceled'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.02,
+      "llm_calls": 0
+    },
+    {
+      "id": "q60",
+      "category": "value",
+      "question": "How many sellers are based in Rio de Janeiro state?",
+      "gold_sql": "SELECT COUNT(*) AS sellers\nFROM sellers\nWHERE seller_state = 'RJ'",
+      "sql": "SELECT COUNT(*) AS sellers\nFROM sellers\nWHERE seller_state = 'RJ'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "sellers"
+      ],
+      "gold_tables": [
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.01,
+      "llm_calls": 0
+    },
+    {
+      "id": "q64",
+      "category": "value",
+      "question": "How many closed deals are in the home decor segment?",
+      "gold_sql": "SELECT COUNT(*) AS deals\nFROM closed_deals\nWHERE business_segment = 'home_decor'",
+      "sql": "SELECT COUNT(*) AS deals\nFROM closed_deals\nWHERE business_segment = 'home_decor'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q66",
+      "category": "value",
+      "question": "How many different orders were paid at least partly by debit card?",
+      "gold_sql": "SELECT COUNT(DISTINCT order_id) AS orders\nFROM payments\nWHERE payment_type = 'debit_card'",
+      "sql": "SELECT COUNT(DISTINCT order_id) AS orders\nFROM payments\nWHERE payment_type = 'debit_card'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "payments"
+      ],
+      "gold_tables": [
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.02,
+      "llm_calls": 0
+    },
+    {
+      "id": "q67",
+      "category": "value",
+      "question": "How many orders were placed by customers in Minas Gerais?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.customer_state = 'MG'",
+      "sql": "SELECT COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.customer_state = 'MG'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.04,
+      "llm_calls": 0
+    },
+    {
+      "id": "q68",
+      "category": "value",
+      "question": "How many closed deals were with online medium businesses?",
+      "gold_sql": "SELECT COUNT(*) AS deals\nFROM closed_deals\nWHERE lead_type = 'online_medium'",
+      "sql": "SELECT COUNT(*) AS deals\nFROM closed_deals\nWHERE lead_type = 'online_medium'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q69",
+      "category": "value",
+      "question": "How many products are in the computers accessories category?",
+      "gold_sql": "SELECT COUNT(*) AS products\nFROM products\nWHERE product_category_name = 'informatica_acessorios'",
+      "sql": "SELECT COUNT(*) AS products\nFROM products\nWHERE product_category_name = 'informatica_acessorios'\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "products"
+      ],
+      "gold_tables": [
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q71",
+      "category": "tricky",
+      "question": "How many different people placed more than one order?",
+      "gold_sql": "SELECT COUNT(*) AS people\nFROM (\n    SELECT c.customer_unique_id\n    FROM customers c\n    JOIN orders o ON o.customer_id = c.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(*) > 1\n) AS repeat_people",
+      "sql": "SELECT COUNT(*) AS people\nFROM (\n    SELECT c.customer_unique_id\n    FROM customers c\n    JOIN orders o ON o.customer_id = c.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(*) > 1\n) AS repeat_people\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.15,
+      "llm_calls": 0
+    },
+    {
+      "id": "q73",
+      "category": "tricky",
+      "question": "How many orders have no items?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM orders o\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.order_id)",
+      "sql": "SELECT COUNT(*) AS orders\nFROM orders o\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.order_id)\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "order_items",
+        "orders"
+      ],
+      "gold_tables": [
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.05,
+      "llm_calls": 0
+    },
+    {
+      "id": "q74",
+      "category": "tricky",
+      "question": "How many products belong to a category that has no English translation?",
+      "gold_sql": "SELECT COUNT(*) AS products\nFROM products p\nWHERE p.product_category_name IS NOT NULL\n  AND NOT EXISTS (\n      SELECT 1 FROM category_translation t\n      WHERE t.product_category_name = p.product_category_name\n  )",
+      "sql": "SELECT COUNT(*) AS products\nFROM products p\nWHERE p.product_category_name IS NOT NULL\n  AND NOT EXISTS (\n      SELECT 1 FROM category_translation t\n      WHERE t.product_category_name = p.product_category_name\n  )\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "category_translation",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.0,
+      "llm_calls": 0
+    },
+    {
+      "id": "q75",
+      "category": "tricky",
+      "question": "How many customer records have a zip code prefix that has no geolocation data?",
+      "gold_sql": "SELECT COUNT(*) AS customers\nFROM customers c\nWHERE NOT EXISTS (\n    SELECT 1 FROM geolocation g\n    WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix\n)",
+      "sql": "SELECT COUNT(*) AS customers\nFROM customers c\nWHERE NOT EXISTS (\n    SELECT 1 FROM geolocation g\n    WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix\n)\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "geolocation"
+      ],
+      "gold_tables": [
+        "customers",
+        "geolocation"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.64,
+      "llm_calls": 0
+    },
+    {
+      "id": "q79",
+      "category": "tricky",
+      "question": "How many orders had total payments of more than 1000 BRL?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM (\n    SELECT order_id\n    FROM payments\n    GROUP BY order_id\n    HAVING SUM(payment_value) > 1000\n) AS big_orders",
+      "sql": "SELECT COUNT(*) AS orders\nFROM (\n    SELECT order_id\n    FROM payments\n    GROUP BY order_id\n    HAVING SUM(payment_value) > 1000\n) AS big_orders\n",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "payments"
+      ],
+      "gold_tables": [
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 0.09,
+      "llm_calls": 0
+    }
+  ]
+}
