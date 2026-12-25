@@ -3,7 +3,7 @@
 """
 from decimal import Decimal
 
-from eval.scoring import columns_used, error_label, rows_match, tables_used, text_values
+from eval.scoring import columns_used, error_label, rows_match, tables_used, text_values, value_conditions
 
 GOLD = [("SP", 41746), ("RJ", 12852)]
 
@@ -71,6 +71,23 @@ def test_columns_used_looks_inside_subqueries():
     sql = ("SELECT COUNT(*) FROM orders o WHERE NOT EXISTS "
            "(SELECT 1 FROM order_items oi WHERE oi.order_id = o.order_id)")
     assert columns_used(sql, SCHEMA) == {"orders.order_id", "order_items.order_id"}
+
+
+VALUE_SCHEMA = {
+    "orders": {"order_id": "VARCHAR(32)", "order_status": "VARCHAR(20)", "order_purchase_timestamp": "TIMESTAMP"},
+    "payments": {"order_id": "VARCHAR(32)", "payment_type": "VARCHAR(20)", "payment_value": "NUMERIC(10, 2)"},
+}
+
+
+def test_value_conditions_find_text_filters_only():
+    sql = ("SELECT COUNT(*) FROM orders o JOIN payments p ON p.order_id = o.order_id "
+           "WHERE o.order_status = 'canceled' AND p.payment_type IN ('debit_card', 'voucher') "
+           "AND LOWER(order_status) <> 'shipped' AND p.payment_value > 100 "
+           "AND o.order_purchase_timestamp >= '2018-01-01'")
+    assert value_conditions(sql, VALUE_SCHEMA) == {
+        ("orders.order_status", "canceled"), ("orders.order_status", "shipped"),
+        ("payments.payment_type", "debit_card"), ("payments.payment_type", "voucher"),
+    }
 
 
 def test_text_values_skip_dates_numbers_and_time_spans():

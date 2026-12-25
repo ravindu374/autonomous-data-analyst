@@ -105,6 +105,37 @@ def columns_used(sql, schema):
     return found
 
 
+def value_conditions(sql, schema):
+    """('table.column', value) for every text value the query compares a text column with.
+
+    Covers col = 'x', col <> 'x', col IN ('x', 'y') and col LIKE 'x', with the
+    column alone or inside a function such as LOWER(col).
+    """
+    tree = qualify(_parse(sql), schema=schema, dialect="postgres", validate_qualify_columns=False)
+    alias_to_table = {t.alias_or_name: t.name for t in tree.find_all(exp.Table)}
+
+    def text_column(node):
+        col = node if isinstance(node, exp.Column) else node.find(exp.Column)
+        if col is None:
+            return None
+        table = alias_to_table.get(col.table)
+        col_type = schema.get(table, {}).get(col.name, "")
+        return f"{table}.{col.name}" if any(t in col_type.upper() for t in ("CHAR", "TEXT")) else None
+
+    found = set()
+    for node in tree.find_all(exp.EQ, exp.NEQ, exp.Like, exp.ILike):
+        for side, other in ((node.left, node.right), (node.right, node.left)):
+            if isinstance(other, exp.Literal) and other.is_string and not isinstance(side, exp.Literal):
+                column = text_column(side)
+                if column:
+                    found.add((column, other.this))
+    for node in tree.find_all(exp.In):
+        column = text_column(node.this)
+        if column:
+            found |= {(column, e.this) for e in node.expressions if isinstance(e, exp.Literal) and e.is_string}
+    return found
+
+
 def text_values(sql):
     """The text values a query compares with, such as 'credit_card' or 'SP'."""
     tree = _parse(sql or "")

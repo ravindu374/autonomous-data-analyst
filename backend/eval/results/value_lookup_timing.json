@@ -1,0 +1,42 @@
+{
+  "terms": 40,
+  "difflib_terms": 10,
+  "rows": [
+    {
+      "values": 2000,
+      "lsh_build_s": 0.3,
+      "lsh_ms": 0.45,
+      "every_fingerprint_ms": 0.33,
+      "every_value_difflib_ms": 32.7,
+      "candidate_share": 0.054,
+      "lsh_top10_same_as_exact": "36/40"
+    },
+    {
+      "values": 8000,
+      "lsh_build_s": 1.44,
+      "lsh_ms": 0.86,
+      "every_fingerprint_ms": 1.41,
+      "every_value_difflib_ms": 137.5,
+      "candidate_share": 0.054,
+      "lsh_top10_same_as_exact": "39/40"
+    },
+    {
+      "values": 17570,
+      "lsh_build_s": 3.74,
+      "lsh_ms": 1.38,
+      "every_fingerprint_ms": 4.0,
+      "every_value_difflib_ms": 296.5,
+      "candidate_share": 0.054,
+      "lsh_top10_same_as_exact": "39/40"
+    },
+    {
+      "values": 50000,
+      "lsh_build_s": 8.98,
+      "lsh_ms": 7.15,
+      "every_fingerprint_ms": 11.67,
+      "every_value_difflib_ms": 1603.8,
+      "candidate_share": 0.146,
+      "lsh_top10_same_as_exact": "39/40"
+    }
+  ]
+}
