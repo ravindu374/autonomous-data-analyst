@@ -65,7 +65,8 @@ def test_prompt_shows_descriptions_hints_and_joins():
     hints = [{"table": "orders", "column": "order_status", "value": "canceled"}]
     prompt = build_prompt("How many orders were cancelled?", {"orders", "customers"},
                           {"orders.order_status", "orders.customer_id", "customers.customer_id"}, graph(), hints)
-    assert "orders.order_status (VARCHAR(20)): Status of the order. Values that match the question: 'canceled'" in prompt
+    assert ("orders.order_status (VARCHAR(20)): Status of the order. "
+            "Stored values like words in the question: 'canceled'") in prompt
     assert "orders.customer_id = customers.customer_id" in prompt
     assert prompt.count("<<") == 0 and "How many orders were cancelled?" in prompt
 

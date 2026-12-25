@@ -42,7 +42,7 @@ def describe_column(cid, graph, hints_by_column):
         notes.append(f"links to {c['references']}")
     line = f"  - {cid} ({', '.join(notes)}): {c['description']}"
     if cid in hints_by_column:
-        line += " Values that match the question: " + ", ".join(f"'{v}'" for v in hints_by_column[cid])
+        line += " Stored values like words in the question: " + ", ".join(f"'{v}'" for v in hints_by_column[cid])
     return line
 
 
@@ -75,12 +75,16 @@ Database (only the parts that may matter):
 Question: <<QUESTION>>
 
 Think about what the question asks for, which tables hold that information, how they join, and which
-columns the query must use to filter, group, count, sort or show the answer. Use the join conditions
-above: tables that are not joined directly must be joined through the tables between them.
+columns the query must use to filter, group, count, sort or show the answer.
+
+Choose as few tables as possible: a table is needed only if the query reads a column from it, or must
+pass through it to join two needed tables. An unneeded table makes the query join it, which can drop
+or repeat rows. "Stored values like words in the question" are real values from the database; they
+point to a column only when that column is what the question means.
 
 Answer with JSON only, reasoning first:
 {"reasoning": "<two or three sentences>", "tables": ["table", ...], "columns": ["table.column", ...]}
-List every column the query uses, including the columns used to join tables."""
+List every column the query uses, including the columns used to join the chosen tables."""
 
 
 def build_prompt(question, tables, columns, graph, hints):

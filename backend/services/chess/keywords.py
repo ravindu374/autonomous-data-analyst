@@ -21,6 +21,14 @@ from langchain_ollama import OllamaLLM
 KEYWORD_MODEL = os.getenv("KEYWORD_MODEL", "qwen2.5:3b")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 
+# The small model runs on the CPU by default (KEYWORD_NUM_GPU=0). On a 6 GB GPU
+# it cannot sit next to llama3, so Ollama swapped the two on every question:
+# chess_v1 (GPU) took 6.3 s for keywords and 14.6 s for selection; chess_v2
+# (CPU) took 3.8 s and 6.5 s, 28.1 -> 17.2 s per question. CPU keywords differ
+# from GPU ones on 5 of 40 dev questions, but the free filter covers the same
+# gold tables and columns. Set KEYWORD_NUM_GPU="" to let Ollama choose (GPU).
+_num_gpu = os.getenv("KEYWORD_NUM_GPU", "0")
+
 llm = OllamaLLM(
     model=KEYWORD_MODEL,
     base_url=OLLAMA_URL,
@@ -28,6 +36,7 @@ llm = OllamaLLM(
     seed=0,
     format="json",
     num_predict=200,  # a keyword list is short; stops a run-on answer
+    num_gpu=int(_num_gpu) if _num_gpu not in (None, "") else None,
 )
 
 PROMPT = """Objective: pick out the keywords, key phrases and named entities in a question about a database.

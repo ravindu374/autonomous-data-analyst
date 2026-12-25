@@ -33,6 +33,9 @@ import yaml
 from database.query_executor import run_query
 from eval.scoring import error_label, rows_match, tables_used
 from services import ai_service, classic_pipeline, intent_analyzer, result_explainer, sql_fixer, sql_generator
+from services.chess import keywords as chess_keywords
+from services.chess import llm as chess_llm
+from services.chess import pipeline as chess_pipeline
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
@@ -41,14 +44,19 @@ CATEGORIES = ["simple", "join2", "join3", "date", "ranking", "value", "tricky"]
 
 
 class CountingLLM:
-    """Stands in for the app's shared llm object: counts each call, then passes it on."""
+    """Stands in for an llm object: counts each call, then passes it on.
 
-    def __init__(self, llm):
+    Several stand-ins can share one count (calls), so the classic models and
+    the CHESS models are all counted per question.
+    """
+
+    def __init__(self, llm, shared=None):
         self.llm = llm
+        self.shared = shared or self
         self.calls = 0
 
     def invoke(self, *args, **kwargs):
-        self.calls += 1
+        self.shared.calls += 1
         return self.llm.invoke(*args, **kwargs)
 
 
@@ -58,6 +66,11 @@ def setup_llm(temperature):
     counter = CountingLLM(ai_service.llm)
     for module in (ai_service, intent_analyzer, sql_generator, sql_fixer, result_explainer):
         module.llm = counter
+    # CHESS: llama3 for selection and SQL (temperature as asked), qwen2.5:3b for keywords (always 0)
+    chess_llm.llm.temperature = temperature
+    chess_llm.llm.seed = 0
+    chess_llm.llm = CountingLLM(chess_llm.llm, shared=counter)
+    chess_keywords.llm = CountingLLM(chess_keywords.llm, shared=counter)
     return counter
 
 
@@ -78,7 +91,13 @@ def gold(q):
     return {"sql": q["sql"], "tables": tables_used(q["sql"]), "result": run_query(q["sql"])}
 
 
-PIPELINES = {"classic": classic, "classic_all": classic_all, "gold": gold}
+def chess(q):
+    """CHESS-lite (Steps 6 to 10): keywords, value hints, schema selection, SQL with revisions."""
+    out = chess_pipeline.answer_question(q["question"], explain=False)
+    return {"sql": out["sql"], "tables": out["tables"], "result": out["result"], "trace": out["trace"]}
+
+
+PIPELINES = {"classic": classic, "classic_all": classic_all, "gold": gold, "chess": chess}
 
 
 def load_questions(split, ids):
@@ -148,6 +167,8 @@ def score_one(q, pipeline, counter):
         "llm_calls": counter.calls - calls_before,
         "attempts": attempt,
     }
+    if out.get("trace"):
+        record["trace"] = out["trace"]
     return record, log.getvalue()
 
 
@@ -159,7 +180,18 @@ def summarize(records):
         c["n"] += 1
         c["correct"] += r["correct"]
         c["correct_relaxed"] += r["correct_relaxed"]
-    return {
+    traced = [r["trace"] for r in records if r.get("trace")]
+    extra = {}
+    if traced:
+        stages = sorted({k for t in traced for k in t["seconds"]})
+        extra["chess"] = {
+            "avg_sql_attempts": round(sum(len(t["attempts"]) for t in traced) / len(traced), 2),
+            "revised": sum(len(t["attempts"]) > 1 for t in traced),
+            "wide_schema_used": sum(any(a["wide_schema_next"] for a in t["attempts"]) for t in traced),
+            "selector_fallbacks": sum(t["selected"]["fallback"] for t in traced),
+            "avg_stage_seconds": {s: round(sum(t["seconds"].get(s, 0) for t in traced) / len(traced), 2) for s in stages},
+        }
+    return extra | {
         "questions": n,
         "correct": sum(r["correct"] for r in records),
         "correct_relaxed": sum(r["correct_relaxed"] for r in records),
@@ -201,6 +233,17 @@ def report_markdown(meta, summary, records):
             lines += [f"Error: `{r['error'].splitlines()[0]}`", ""]
         else:
             lines += [f"Returned {r['rows']} rows; gold has {r['gold_rows']}.", ""]
+        t = r.get("trace")
+        if t:
+            lines += [
+                f"- Keywords: {', '.join(t['keywords'])}",
+                f"- Value hints kept: {'; '.join(t['selected']['hints']) or 'none'}",
+                f"- Columns chosen: {', '.join(t['selected']['columns'])}",
+            ]
+            lines += [f"- Attempt {i}: {a['problem'] or 'ran with rows'}"
+                      f"{' (next revision saw the wider schema)' if a['wide_schema_next'] else ''}"
+                      for i, a in enumerate(t["attempts"], 1)]
+            lines.append("")
     return "\n".join(lines)
 
 
@@ -242,6 +285,10 @@ def main():
         "commit": git_commit(),
         "started": datetime.now().strftime("%Y-%m-%d %H:%M"),
     }
+    if args.pipeline == "chess":
+        meta["chess_prompt_version"] = chess_pipeline.PROMPT_VERSION
+        keyword_llm = getattr(chess_keywords.llm, "llm", chess_keywords.llm)  # under the call counter
+        meta["keyword_model_on"] = "cpu" if keyword_llm.num_gpu == 0 else "gpu"
     print(f"{args.name}: {len(questions)} {args.split} questions, pipeline {args.pipeline}, "
           f"model {meta['model']}, temperature {args.temperature}\n")
 
@@ -269,6 +316,11 @@ def main():
           f"average {s['avg_seconds']} s, {s['avg_llm_calls']} LLM calls")
     print("By category: " + ", ".join(f"{c} {v['correct']}/{v['n']}" for c, v in s["by_category"].items()))
     print("Labels: " + ", ".join(f"{k} {v}" for k, v in s["labels"].items()))
+    if "chess" in s:
+        c = s["chess"]
+        print(f"CHESS: {c['avg_sql_attempts']} SQL attempts per question, {c['revised']} revised, "
+              f"wide schema used {c['wide_schema_used']}, selector fallbacks {c['selector_fallbacks']}")
+        print("Seconds per stage: " + ", ".join(f"{k} {v}" for k, v in c["avg_stage_seconds"].items()))
     print(f"\nSaved {out_json} and {REPORTS / (args.name + '.md')}")
 
 
