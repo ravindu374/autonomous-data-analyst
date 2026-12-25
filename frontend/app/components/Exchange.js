@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import Icon from "./icons"
 import ResultTable from "./ResultTable"
 import SqlPanel from "./SqlPanel"
-import { cx, formatNumber, formatSeconds, formatTime, splitUpload } from "../lib/format"
+import TracePanel from "./TracePanel"
+import { cx, formatNumber, formatSeconds, formatTime, PIPELINE_LABEL, splitUpload } from "../lib/format"
 import s from "./ui.module.css"
 
 // LLM text often marks emphasis as **bold**: show it bold instead of as asterisks.
@@ -89,6 +90,7 @@ function Question({ msg, answer }) {
   const meta = [
     msg?.at && formatTime(msg.at),
     answer?.elapsedMs != null && formatSeconds(answer.elapsedMs),
+    PIPELINE_LABEL[answer?.pipeline],
   ].filter(Boolean).join(" · ")
 
   return (
@@ -144,6 +146,8 @@ function QueryAnswer({ msg, question, limits, copied, onCopy }) {
       {!error && !hasRows && msg.sql && (
         <p className={s.emptyResult}>The query ran and returned no rows.</p>
       )}
+
+      {msg.trace && <TracePanel trace={msg.trace} />}
 
       {msg.sql && (
         <SqlPanel

@@ -183,8 +183,10 @@ def load():
     return _loaded
 
 
-def build():
-    """Collect the values, fingerprint them and save the index. Returns the stats."""
+def build(save_stats=True):
+    """Collect the values, fingerprint them and save the index. Returns the stats.
+
+    save_stats=False leaves the Step 7 stats file alone (the app's rebuild uses that)."""
     start = time.time()
     plan, values = collect_values()
     collected = time.time()
@@ -216,7 +218,8 @@ def build():
         "file_mb": round(INDEX_FILE.stat().st_size / 1e6, 1),
         "columns": plan,
     }
-    STATS_FILE.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    if save_stats:
+        STATS_FILE.write_text(json.dumps(stats, indent=2), encoding="utf-8")
     return stats, index
 
 

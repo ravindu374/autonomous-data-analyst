@@ -91,7 +91,8 @@ Use these before writing new markup. Styles live in `app/components/ui.module.cs
 | `Exchange` | `app/components/Exchange.js` | One question and its answer, plus the loading state |
 | `ResultTable` | `app/components/ResultTable.js` | Scrollable result grid with copy/download CSV |
 | `SqlPanel` | `app/components/SqlPanel.js` | Collapsible, highlighted SQL with copy |
-| `Composer` | `app/components/Composer.js` | Question input, CSV upload, send |
+| `TracePanel` | `app/components/TracePanel.js` | Collapsible "How CHESS answered": keywords, stored values, chosen columns, SQL attempts, time per step (same frame as `SqlPanel`, steps in a table) |
+| `Composer` | `app/components/Composer.js` | Question input, CSV upload, send, CHESS / Classic switch |
 | `Icon` | `app/components/icons.js` | The only icon set (Lucide paths, 1.75 stroke) |
 | `highlightSQL` | `app/lib/sql.js` | One-pass, HTML-escaped SQL highlighting |
 | `toCSV`, `toTSV`, `downloadCSV` | `app/lib/csv.js` | CSV download and spreadsheet-ready copy of a result |
@@ -100,7 +101,9 @@ Use these before writing new markup. Styles live in `app/components/ui.module.cs
 **Data the UI shows comes from the API, never hard-coded:** the connection chip, the schema
 list, the row counts and the "row cap" text all come from `GET /schema-overview`
 (`backend/database/schema_extractor.py`). If it fails, the UI says so instead of showing a
-"connected" badge.
+"connected" badge. The default pipeline and the list of pipelines come from the same call
+(`PIPELINE` in `backend/.env`); each answer names the pipeline that produced it, and the
+CHESS panel shows only the trace the API returned.
 
 **Result tables** show every row the API returned (scrolling, sticky header), sort by any
 column, right-align numbers, and keep the exact value in the cell tooltip and the CSV.

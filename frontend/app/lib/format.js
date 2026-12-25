@@ -16,3 +16,6 @@ export function splitUpload(text) {
     ? { isUpload: true, text: value.slice(UPLOAD_PREFIX.length).trim() }
     : { isUpload: false, text: value }
 }
+
+// Which pipeline answered a question (Step 14); the API sends "chess" or "classic".
+export const PIPELINE_LABEL = { chess: "CHESS", classic: "Classic" }

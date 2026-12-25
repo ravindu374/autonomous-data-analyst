@@ -656,6 +656,75 @@
   white-space: pre-wrap;
 }
 
+/* ── CHESS trace panel (Step 14): same frame as the SQL panel ──────────────── */
+.traceBody { overflow-x: auto; border-top: 1px solid var(--border); }
+.traceTable { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.traceTable th,
+.traceTable td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.traceTable thead th {
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.traceTable tbody th { width: 1%; white-space: nowrap; font-weight: 600; }
+.traceTable tbody tr:last-child th,
+.traceTable tbody tr:last-child td { border-bottom: none; }
+.traceTable .num { width: 1%; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.traceChips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.traceList { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.traceList code { font-family: var(--ff-mono), monospace; font-size: var(--text-xs); overflow-wrap: anywhere; }
+.traceNote { margin: 0 0 var(--space-2); }
+.traceChips + .traceNote, .traceList + .traceNote { margin: var(--space-2) 0 0; }
+.traceMuted { color: var(--fg-3); }
+.traceOk { color: var(--success); }
+.traceBad { color: var(--danger); }
+.sqlToggle .overline { white-space: nowrap; }
+
+/* Narrow screens: each step stacks (name and time on one line, what it found below). */
+@media (max-width: 900px) {
+  .traceTable thead { display: none; }
+  .traceTable tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--border); }
+  .traceTable tbody tr:last-child { border-bottom: none; }
+  .traceTable tbody th,
+  .traceTable tbody td { border-bottom: none; }
+  .traceTable tbody th { width: auto; padding-bottom: 0; }
+  .traceTable tbody td.num { grid-row: 1; grid-column: 2; padding-bottom: 0; }
+  .traceTable tbody td:not(.num) { grid-column: 1 / -1; }
+}
+
+/* Pipeline switch in the composer hint row (Step 14) */
+.pipelineSwitch {
+  display: inline-flex;
+  vertical-align: middle;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.pipelineOption {
+  padding: 0 var(--space-2);
+  background: var(--surface);
+  border: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 20px;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: color 150ms ease-out, background 150ms ease-out;
+}
+.pipelineOption + .pipelineOption { border-left: 1px solid var(--border); }
+.pipelineOption:hover:not(:disabled) { color: var(--fg); }
+.pipelineOption:disabled { cursor: default; }
+.pipelineOn { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pipelineOn:hover:not(:disabled) { color: var(--accent); }
+
 /* ── Dataset answer ────────────────────────────────────────────────────────── */
 .metrics { display: flex; flex-wrap: wrap; gap: var(--space-6); }
 .metrics div { display: flex; flex-direction: column; gap: var(--space-1); }

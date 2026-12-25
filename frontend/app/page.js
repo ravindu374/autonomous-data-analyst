@@ -7,7 +7,7 @@ import EmptyState from "./components/EmptyState"
 import Exchange from "./components/Exchange"
 import Composer from "./components/Composer"
 import Icon from "./components/icons"
-import { cx, splitUpload } from "./lib/format"
+import { cx, PIPELINE_LABEL, splitUpload } from "./lib/format"
 import s from "./components/ui.module.css"
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
@@ -76,6 +76,9 @@ export default function Home() {
 
   // Tables, row counts and query limits from GET /schema-overview.
   const [schema, setSchema] = useState({ status: "checking", tables: [], limits: null })
+  // Which pipeline answers (Step 14): the API's default (PIPELINE in backend/.env)
+  // until the reader picks one in the composer.
+  const [pipeline, setPipeline] = useState(null)
 
   const chatRef  = useRef(null)
   const inputRef = useRef(null)
@@ -114,9 +117,10 @@ export default function Home() {
     setSchema(prev => ({ ...prev, status: "checking" }))
     try {
       const { data } = await axios.get(`${API}/schema-overview`)
+      const choice = { pipeline: data.pipeline || null, pipelines: data.pipelines || [] }
       setSchema(data.error
-        ? { status: "error", tables: [], limits: null, error: data.error }
-        : { status: "connected", tables: data.tables || [], limits: data.limits || null })
+        ? { status: "error", tables: [], limits: null, error: data.error, ...choice }
+        : { status: "connected", tables: data.tables || [], limits: data.limits || null, ...choice })
     } catch {
       setSchema({ status: "offline", tables: [], limits: null })
     }
@@ -126,6 +130,7 @@ export default function Home() {
 
   const activeConversation = conversations.find(c => c.id === activeId) || null
   const messages = activeConversation?.messages || []
+  const activePipeline = pipeline || schema.pipeline || "chess"
 
   useEffect(() => {
     if (chatRef.current) {
@@ -204,13 +209,13 @@ export default function Home() {
     const started = Date.now()
     setQuestion("")
     setInputRows(1)
-    setLoadingLabel("Querying database…")
+    setLoadingLabel(`Querying database with ${PIPELINE_LABEL[activePipeline]}…`)
     setLoading(true)
 
     updateMessages(prev => [...prev, { id: nextId(), role: "user", content: q, at: started }])
 
     try {
-      const res = await axios.post(`${API}/ask-database`, { question: q })
+      const res = await axios.post(`${API}/ask-database`, { question: q, pipeline: activePipeline })
       const d   = res.data
 
       updateMessages(prev => [...prev, {
@@ -222,6 +227,8 @@ export default function Home() {
         truncated:   !!d.result?.truncated,
         error:       d.result?.error || null,
         explanation: d.explanation   || null,
+        pipeline:    d.pipeline      || activePipeline,
+        trace:       d.trace         || null,
         elapsedMs:   Date.now() - started,
       }])
     } catch {
@@ -384,6 +391,9 @@ export default function Home() {
           rows={inputRows}
           loading={loading}
           limits={schema.limits}
+          pipeline={activePipeline}
+          pipelines={schema.pipelines || []}
+          onPipeline={setPipeline}
           onInput={handleInput}
           onKeyDown={handleKeyDown}
           onSend={() => sendMessage()}

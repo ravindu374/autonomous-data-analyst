@@ -1,3 +1,5 @@
+from typing import Literal, Optional
+
 from fastapi import APIRouter, UploadFile, File
 import pandas as pd
 from services.visualization_service import generate_charts
@@ -6,7 +8,7 @@ from utils.json_cleaner import clean_for_json
 from pydantic import BaseModel
 from services.rag_service import rag_service
 from database.query_executor import run_query
-from database.schema_extractor import extract_schema, schema_overview
+from database.schema_extractor import schema_overview
 from services.schema_vector_service import schema_service
 from services.sql_generator import generate_sql
 from services.result_explainer import explain_result
@@ -14,7 +16,7 @@ from services.sql_generator import validate_sql
 from services.intent_analyzer import analyze_intent
 from services.sql_fixer import fix_sql
 from services.sql_safety import REJECTION_PREFIX
-from services.classic_pipeline import answer_question
+from services import pipelines
 
 router = APIRouter()
 
@@ -48,6 +50,11 @@ async def upload_dataset(file: UploadFile = File(...)):
 class ChatRequest(BaseModel):
     question: str
 
+
+class AskRequest(BaseModel):
+    question: str
+    pipeline: Optional[Literal["chess", "classic"]] = None  # None = PIPELINE from .env
+
 @router.post("/chat-with-data")
 
 async def chat_with_data(request: ChatRequest):
@@ -64,19 +71,19 @@ def test_db():
 @router.get("/schema-overview")
 def get_schema_overview():
     # Tables, columns and row counts for the UI; also serves as its "connected" check.
+    # Also says which pipeline answers by default (Step 14).
+    choice = {"pipeline": pipelines.DEFAULT, "pipelines": list(pipelines.PIPELINES)}
     try:
-        return schema_overview()
+        return {**schema_overview(), **choice}
     except Exception as e:
-        return {"tables": [], "error": str(e)}
+        return {"tables": [], "error": str(e), **choice}
 
 @router.get("/build-schema-index")
 def build_schema():
-
-    schema_data = extract_schema()
-
-    schema_service.build_schema_index(schema_data)
-
-    return {"message": "Schema indexed successfully"}
+    # Every search index for the current database: the classic table index and
+    # CHESS's column and value indexes (Step 14). Run it after changing DB_NAME.
+    counts = pipelines.rebuild_indexes()
+    return {"message": "Schema indexed successfully", **counts}
 
 @router.post("/identify-tables")
 def identify_tables(request: ChatRequest):
@@ -101,7 +108,8 @@ def generate_sql_query(request: ChatRequest):
     }
 
 @router.post("/ask-database")
-def ask_database(request: ChatRequest):
-    # The steps live in services/classic_pipeline.py, so the evaluation
-    # script runs exactly the same code as this route.
-    return answer_question(request.question)
+def ask_database(request: AskRequest):
+    # The steps live in services/classic_pipeline.py and services/chess/, so the
+    # evaluation script runs exactly the same code as this route. The answer says
+    # which pipeline ran; a CHESS answer also carries the trace the UI shows.
+    return pipelines.answer(request.question, request.pipeline)
