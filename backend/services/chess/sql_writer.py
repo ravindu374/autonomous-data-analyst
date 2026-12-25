@@ -13,6 +13,10 @@ for revision when it fails or returns nothing. Here:
   selector dropped what the query needs (an addition to the paper);
 - the answer kept is the best attempt: rows over no rows over an error, the
   latest among equals (the paper keeps the last).
+
+Step 11 calls write_sql once per candidate. A sampled candidate's first
+query uses its own temperature and seed; its revisions use the model's
+settings (temperature 0), as the paper's revise step does.
 """
 import re
 
@@ -91,12 +95,16 @@ def _rank(attempt):
     return 0 if "error" in result else (1 if not result.get("rows") else 2)
 
 
-def write_sql(question, schema, wide_schema=None, ask=ask_json, run=run_query, max_revisions=MAX_REVISIONS):
-    """Write, run and revise. Returns (sql, result, attempts)."""
+def write_sql(question, schema, wide_schema=None, ask=ask_json, run=run_query, max_revisions=MAX_REVISIONS,
+              sampling=None):
+    """Write, run and revise. Returns (sql, result, attempts).
+
+    sampling, e.g. {"temperature": 0.5, "seed": 1}, applies to the first query only.
+    """
     prompt = WRITE_PROMPT.replace("<<SCHEMA>>", schema).replace("<<RULES>>", RULES).replace("<<QUESTION>>", question)
     attempts = []
     for revision in range(max_revisions + 1):
-        answer, raw = ask(prompt)
+        answer, raw = ask(prompt, **sampling) if sampling and revision == 0 else ask(prompt)
         sql = clean_sql((answer or {}).get("sql"))
         result = run(sql) if sql else {"error": NO_SQL}
         problem = None if sql else NO_SQL

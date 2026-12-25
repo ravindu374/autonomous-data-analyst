@@ -70,3 +70,14 @@ def test_clean_sql_and_problem_of():
     assert clean_sql(None) == ""
     assert problem_of({"rows": [[0]]}) is None  # a count of zero is an answer
     assert problem_of({"rows": []}) == NO_ROWS
+
+
+def test_sampling_applies_to_the_first_query_only():
+    calls = []
+
+    def ask(prompt, **settings):
+        calls.append(settings)
+        return {"reasoning": "r", "sql": "SELECT nothing" if len(calls) == 1 else "SELECT 1"}, "raw"
+
+    sql, _, _ = write_sql("q", "S", ask=ask, run=fake_run, sampling={"temperature": 0.5, "seed": 1})
+    assert sql == "SELECT 1" and calls == [{"temperature": 0.5, "seed": 1}, {}]  # the revision uses temperature 0

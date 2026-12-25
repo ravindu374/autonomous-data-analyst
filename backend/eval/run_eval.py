@@ -3,9 +3,12 @@ r"""Score a pipeline on the test questions.
 Run it from the backend folder:
     .\venv\Scripts\python.exe -m eval.run_eval --name baseline_a
     .\venv\Scripts\python.exe -m eval.run_eval --pipeline gold --name gold_check
+    .\venv\Scripts\python.exe -m eval.run_eval --pipeline chess --candidates 3 --name chess_vote3
 
 The second line is a self-test: it answers every question with its own gold
-SQL, so it must score 100%.
+SQL, so it must score 100%. The third writes 3 SQL candidates per question
+and votes (Step 11); every candidate is scored, so the run also shows how
+candidate 1 alone would have done and how often any candidate was right.
 
 Only the 40 dev questions run. The 40 test questions need --split test
 --final and are run once, at the very end (Step 12).
@@ -92,9 +95,18 @@ def gold(q):
 
 
 def chess(q):
-    """CHESS-lite (Steps 6 to 10): keywords, value hints, schema selection, SQL with revisions."""
+    """CHESS-lite (Steps 6 to 11): keywords, value hints, schema selection, SQL candidates, vote."""
     out = chess_pipeline.answer_question(q["question"], explain=False)
-    return {"sql": out["sql"], "tables": out["tables"], "result": out["result"], "trace": out["trace"]}
+    return {"sql": out["sql"], "tables": out["tables"], "result": out["result"], "trace": out["trace"],
+            "candidates": out["candidates"]}
+
+
+def vote_pattern(candidates):
+    """How the candidates agreed, e.g. "3", "2+1", "1+1+1", "2, 1 failed"."""
+    sizes = Counter(c["group"] for c in candidates if c["group"] is not None)
+    failed = sum(c["group"] is None for c in candidates)
+    text = "+".join(str(n) for n in sorted(sizes.values(), reverse=True)) or "0"
+    return text + (f", {failed} failed" if failed else "")
 
 
 PIPELINES = {"classic": classic, "classic_all": classic_all, "gold": gold, "chess": chess}
@@ -169,6 +181,10 @@ def score_one(q, pipeline, counter):
     }
     if out.get("trace"):
         record["trace"] = out["trace"]
+        # score every SQL candidate, not only the one the vote picked
+        for summary, candidate in zip(out["trace"].get("candidates", []), out.get("candidates", [])):
+            r = candidate["result"]
+            summary["correct"] = "error" not in r and rows_match(gold_result["rows"], r["rows"])
     return record, log.getvalue()
 
 
@@ -191,6 +207,20 @@ def summarize(records):
             "selector_fallbacks": sum(t["selected"]["fallback"] for t in traced),
             "avg_stage_seconds": {s: round(sum(t["seconds"].get(s, 0) for t in traced) / len(traced), 2) for s in stages},
         }
+        voted = [r for r in records if len(r.get("trace", {}).get("candidates", [])) > 1]
+        if voted:
+            first_ok = [r["trace"]["candidates"][0]["correct"] for r in voted]
+            extra["chess"]["vote"] = {
+                "candidates": len(voted[0]["trace"]["candidates"]),
+                "avg_sql_attempts_all_candidates": round(
+                    sum(c["sql_attempts"] for r in voted for c in r["trace"]["candidates"]) / len(voted), 2),
+                "first_candidate_correct": sum(first_ok),
+                "voted_correct": sum(r["correct"] for r in voted),
+                "any_candidate_correct": sum(any(c["correct"] for c in r["trace"]["candidates"]) for r in voted),
+                "fixed_by_vote": [r["id"] for r, ok in zip(voted, first_ok) if r["correct"] and not ok],
+                "broken_by_vote": [r["id"] for r, ok in zip(voted, first_ok) if ok and not r["correct"]],
+                "patterns": dict(Counter(vote_pattern(r["trace"]["candidates"]) for r in voted).most_common()),
+            }
     return extra | {
         "questions": n,
         "correct": sum(r["correct"] for r in records),
@@ -214,9 +244,17 @@ def report_markdown(meta, summary, records):
         f"- **Execution accuracy:** {s['correct']}/{s['questions']} = {s['accuracy']}%",
         f"- **Relaxed (extra columns allowed):** {s['correct_relaxed']}/{s['questions']} = {s['accuracy_relaxed']}%",
         f"- **All needed tables shown to the model:** {s['all_gold_tables_shown']}/{s['questions']}",
-        f"- **Average:** {s['avg_seconds']} s and {s['avg_llm_calls']} LLM calls per question", "",
-        "| category | questions | correct | relaxed |", "|---|---|---|---|",
+        f"- **Average:** {s['avg_seconds']} s and {s['avg_llm_calls']} LLM calls per question",
     ]
+    v = s.get("chess", {}).get("vote")
+    if v:
+        lines += [
+            f"- **Vote over {v['candidates']} SQL candidates:** voted {v['voted_correct']}, candidate 1 alone "
+            f"{v['first_candidate_correct']}, any candidate right {v['any_candidate_correct']}; "
+            f"fixed by the vote: {', '.join(v['fixed_by_vote']) or 'none'}; "
+            f"broken by the vote: {', '.join(v['broken_by_vote']) or 'none'}",
+        ]
+    lines += ["", "| category | questions | correct | relaxed |", "|---|---|---|---|"]
     lines += [f"| {c} | {v['n']} | {v['correct']} | {v['correct_relaxed']} |" for c, v in s["by_category"].items()]
     lines += ["", "| label | count |", "|---|---|"] + [f"| {k} | {v} |" for k, v in s["labels"].items()]
     lines += ["", "## Wrong answers", ""]
@@ -243,6 +281,11 @@ def report_markdown(meta, summary, records):
             lines += [f"- Attempt {i}: {a['problem'] or 'ran with rows'}"
                       f"{' (next revision saw the wider schema)' if a['wide_schema_next'] else ''}"
                       for i, a in enumerate(t["attempts"], 1)]
+            if len(t.get("candidates", [])) > 1:
+                lines.append(f"- Candidates (vote {vote_pattern(t['candidates'])}, picked {t['vote']['winner'] + 1}): " + "; ".join(
+                    f"{i}: {'right' if c['correct'] else 'wrong'}, "
+                    + ("error" if c["group"] is None else f"group {c['group'] + 1}, {c['rows']} rows")
+                    for i, c in enumerate(t["candidates"], 1)))
             lines.append("")
     return "\n".join(lines)
 
@@ -264,6 +307,7 @@ def main():
     parser.add_argument("--final", action="store_true", help="needed to run the test split")
     parser.add_argument("--ids", help="only these questions, e.g. q03,q05")
     parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--candidates", type=int, default=1, help="chess only: SQL candidates per question (Step 11)")
     parser.add_argument("--overwrite", action="store_true", help="replace an existing result with this name")
     args = parser.parse_args()
 
@@ -289,8 +333,15 @@ def main():
         meta["chess_prompt_version"] = chess_pipeline.PROMPT_VERSION
         keyword_llm = getattr(chess_keywords.llm, "llm", chess_keywords.llm)  # under the call counter
         meta["keyword_model_on"] = "cpu" if keyword_llm.num_gpu == 0 else "gpu"
+        chess_pipeline.CANDIDATES = args.candidates
+        meta["chess_candidates"] = args.candidates
+        if args.candidates > 1:
+            meta["sample_temperature"] = chess_pipeline.SAMPLE_TEMPERATURE
+    elif args.candidates != 1:
+        raise SystemExit("--candidates is for the chess pipeline.")
     print(f"{args.name}: {len(questions)} {args.split} questions, pipeline {args.pipeline}, "
-          f"model {meta['model']}, temperature {args.temperature}\n")
+          f"model {meta['model']}, temperature {args.temperature}"
+          + (f", {args.candidates} candidates" if args.candidates > 1 else "") + "\n")
 
     records, logs = [], []
     for i, q in enumerate(questions, 1):
@@ -298,8 +349,14 @@ def main():
         records.append(record)
         logs.append(f"===== {q['id']}: {q['question']}\n{log}")
         verdict = "OK  " if record["correct"] else "FAIL"
+        cands = record.get("trace", {}).get("candidates", [])
+        vote_note = ""
+        if len(cands) > 1:
+            vote_note = (f"vote {vote_pattern(cands)}, right: "
+                         + ("".join(str(j) for j, c in enumerate(cands, 1) if c["correct"]) or "none") + "  ")
         print(f"[{i:>2}/{len(questions)}] {q['id']} {q['category']:<8} {verdict} "
-              f"{record['seconds']:>5.1f}s {record['llm_calls']} calls  {'' if record['correct'] else record['label']}")
+              f"{record['seconds']:>5.1f}s {record['llm_calls']} calls  {vote_note}"
+              f"{'' if record['correct'] else record['label']}")
 
     summary = summarize(records)
     RESULTS.mkdir(exist_ok=True)
@@ -321,6 +378,14 @@ def main():
         print(f"CHESS: {c['avg_sql_attempts']} SQL attempts per question, {c['revised']} revised, "
               f"wide schema used {c['wide_schema_used']}, selector fallbacks {c['selector_fallbacks']}")
         print("Seconds per stage: " + ", ".join(f"{k} {v}" for k, v in c["avg_stage_seconds"].items()))
+        if "vote" in c:
+            v = c["vote"]
+            print(f"Vote over {v['candidates']} candidates: voted {v['voted_correct']}, candidate 1 alone "
+                  f"{v['first_candidate_correct']}, any candidate right {v['any_candidate_correct']} (of {s['questions']})")
+            print(f"Fixed by the vote: {', '.join(v['fixed_by_vote']) or 'none'}   "
+                  f"broken by the vote: {', '.join(v['broken_by_vote']) or 'none'}")
+            print("Agreement: " + ", ".join(f"{k} x{n}" for k, n in v["patterns"].items())
+                  + f"   SQL attempts per question, all candidates: {v['avg_sql_attempts_all_candidates']}")
     print(f"\nSaved {out_json} and {REPORTS / (args.name + '.md')}")
 
 

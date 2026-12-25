@@ -2,7 +2,9 @@
 
 Ollama's JSON mode makes the model return one JSON object, so there is no
 free text to cut SQL out of (the cause of bug B2 in the classic pipeline).
-Temperature 0 and a fixed seed keep runs repeatable.
+Temperature 0 and a fixed seed keep runs repeatable. A single call can ask
+for another temperature and seed (Step 11 samples extra SQL candidates)
+without changing the shared model object.
 """
 import json
 import os
@@ -32,7 +34,27 @@ def parse_json(text):
     return found if isinstance(found, dict) else None
 
 
-def ask_json(prompt):
+# The sampling settings langchain-ollama sends to Ollama (OllamaLLM._generate_params).
+# A call that passes its own options replaces all of them, so all are copied.
+OPTION_FIELDS = ("mirostat", "mirostat_eta", "mirostat_tau", "num_ctx", "num_gpu", "num_thread", "num_predict",
+                 "repeat_last_n", "repeat_penalty", "temperature", "seed", "stop", "tfs_z", "top_k", "top_p")
+
+
+def call_options(temperature=None, seed=None):
+    """The model's own settings, with this call's temperature and seed."""
+    base = getattr(llm, "llm", llm)  # the eval wraps the model in a call counter
+    options = {field: getattr(base, field, None) for field in OPTION_FIELDS}
+    if temperature is not None:
+        options["temperature"] = temperature
+    if seed is not None:
+        options["seed"] = seed
+    return options
+
+
+def ask_json(prompt, temperature=None, seed=None):
     """Send the prompt; return (parsed object or None, raw answer)."""
-    raw = llm.invoke(prompt)
+    if temperature is None and seed is None:
+        raw = llm.invoke(prompt)
+    else:
+        raw = llm.invoke(prompt, options=call_options(temperature, seed))
     return parse_json(raw), raw
