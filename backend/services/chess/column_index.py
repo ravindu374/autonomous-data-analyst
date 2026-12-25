@@ -14,9 +14,14 @@ Build (or rebuild) the index from the backend folder:
 from sqlalchemy import inspect
 
 from database.db import engine
-from services.schema_vector_service import schema_service
 
 COLLECTION = "columns"
+
+
+def _client():
+    # Loaded on first use, so read_columns() works without the Chroma server.
+    from services.schema_vector_service import schema_service
+    return schema_service.client
 
 
 def read_columns():
@@ -48,7 +53,7 @@ def document(col):
 
 def build():
     """Replace the columns collection with one entry per column. Returns the count."""
-    client = schema_service.client
+    client = _client()
     try:
         client.delete_collection(COLLECTION)
     except Exception:
@@ -66,7 +71,7 @@ def build():
 def _query(texts, k):
     """One list of the k closest columns for each text."""
     # Fetched on every call, so a rebuild is picked up without a restart.
-    collection = schema_service.client.get_collection(COLLECTION)
+    collection = _client().get_collection(COLLECTION)
     found = collection.query(query_texts=list(texts), n_results=k)
     return [
         [{"id": i, **meta, "distance": round(dist, 4)} for i, meta, dist in zip(ids, metas, dists)]

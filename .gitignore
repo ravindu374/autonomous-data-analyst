@@ -27,3 +27,6 @@ docs/
 
 # Generated evaluation reports
 backend/eval/reports/
+
+# CHESS value index (rebuilt with python -m services.chess.value_index)
+backend/chess_index/

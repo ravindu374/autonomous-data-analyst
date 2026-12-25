@@ -1,0 +1,307 @@
+{
+  "how": "Same 17,570 values and LSH settings; only the text cleaning before cutting into 3-letter pieces differs. Rank of the right value in the top 10.",
+  "normalized": {
+    "debit card": {
+      "want": "debit_card",
+      "rank": 1,
+      "jaccard": 1.0,
+      "top": [
+        {
+          "table": "payments",
+          "column": "payment_type",
+          "value": "debit_card",
+          "jaccard": 1.0
+        },
+        {
+          "table": "payments",
+          "column": "payment_type",
+          "value": "credit_card",
+          "jaccard": 0.53
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "matias cardoso",
+          "jaccard": 0.22
+        }
+      ]
+    },
+    "cancelled": {
+      "want": "canceled",
+      "rank": 1,
+      "jaccard": 0.65,
+      "top": [
+        {
+          "table": "orders",
+          "column": "order_status",
+          "value": "canceled",
+          "jaccard": 0.65
+        },
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "cancelado",
+          "jaccard": 0.36
+        },
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "cancelamento",
+          "jaccard": 0.26
+        }
+      ]
+    },
+    "home decor": {
+      "want": "home_decor",
+      "rank": 1,
+      "jaccard": 1.0,
+      "top": [
+        {
+          "table": "closed_deals",
+          "column": "business_segment",
+          "value": "home_decor",
+          "jaccard": 1.0
+        },
+        {
+          "table": "category_translation",
+          "column": "product_category_name_english",
+          "value": "furniture_decor",
+          "jaccard": 0.3
+        },
+        {
+          "table": "products",
+          "column": "product_category_name",
+          "value": "moveis_decoracao",
+          "jaccard": 0.26
+        }
+      ]
+    },
+    "online medium": {
+      "want": "online_medium",
+      "rank": 1,
+      "jaccard": 1.0,
+      "top": [
+        {
+          "table": "closed_deals",
+          "column": "lead_type",
+          "value": "online_medium",
+          "jaccard": 1.0
+        },
+        {
+          "table": "closed_deals",
+          "column": "lead_type",
+          "value": "online_big",
+          "jaccard": 0.37
+        },
+        {
+          "table": "closed_deals",
+          "column": "lead_type",
+          "value": "online_top",
+          "jaccard": 0.35
+        }
+      ]
+    },
+    "computers accessories": {
+      "want": "computers_accessories",
+      "rank": 1,
+      "jaccard": 1.0,
+      "top": [
+        {
+          "table": "category_translation",
+          "column": "product_category_name_english",
+          "value": "computers_accessories",
+          "jaccard": 1.0
+        },
+        {
+          "table": "category_translation",
+          "column": "product_category_name_english",
+          "value": "computers",
+          "jaccard": 0.46
+        },
+        {
+          "table": "closed_deals",
+          "column": "business_segment",
+          "value": "computers",
+          "jaccard": 0.46
+        }
+      ]
+    },
+    "São Paulo": {
+      "want": "sao paulo",
+      "rank": 1,
+      "jaccard": 1.0,
+      "top": [
+        {
+          "table": "customers",
+          "column": "customer_city",
+          "value": "sao paulo",
+          "jaccard": 1.0
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "sao paulo",
+          "jaccard": 1.0
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "são paulo",
+          "jaccard": 1.0
+        }
+      ]
+    }
+  },
+  "raw_text_like_the_paper": {
+    "debit card": {
+      "want": "debit_card",
+      "rank": 1,
+      "jaccard": 0.48,
+      "top": [
+        {
+          "table": "payments",
+          "column": "payment_type",
+          "value": "debit_card",
+          "jaccard": 0.48
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "antônio cardoso",
+          "jaccard": 0.22
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "matias cardoso",
+          "jaccard": 0.22
+        }
+      ]
+    },
+    "cancelled": {
+      "want": "canceled",
+      "rank": 1,
+      "jaccard": 0.65,
+      "top": [
+        {
+          "table": "orders",
+          "column": "order_status",
+          "value": "canceled",
+          "jaccard": 0.65
+        },
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "cancelado",
+          "jaccard": 0.36
+        },
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "cancelamento",
+          "jaccard": 0.26
+        }
+      ]
+    },
+    "home decor": {
+      "want": "home_decor",
+      "rank": 1,
+      "jaccard": 0.38,
+      "top": [
+        {
+          "table": "closed_deals",
+          "column": "business_segment",
+          "value": "home_decor",
+          "jaccard": 0.38
+        },
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "Rede de dormir",
+          "jaccard": 0.19
+        },
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "Rede de dormir ",
+          "jaccard": 0.18
+        }
+      ]
+    },
+    "online medium": {
+      "want": "online_medium",
+      "rank": 1,
+      "jaccard": 0.56,
+      "top": [
+        {
+          "table": "closed_deals",
+          "column": "lead_type",
+          "value": "online_medium",
+          "jaccard": 0.56
+        },
+        {
+          "table": "closed_deals",
+          "column": "lead_type",
+          "value": "online_big",
+          "jaccard": 0.31
+        },
+        {
+          "table": "closed_deals",
+          "column": "lead_type",
+          "value": "online_top",
+          "jaccard": 0.27
+        }
+      ]
+    },
+    "computers accessories": {
+      "want": "computers_accessories",
+      "rank": 1,
+      "jaccard": 0.76,
+      "top": [
+        {
+          "table": "category_translation",
+          "column": "product_category_name_english",
+          "value": "computers_accessories",
+          "jaccard": 0.76
+        },
+        {
+          "table": "category_translation",
+          "column": "product_category_name_english",
+          "value": "computers",
+          "jaccard": 0.46
+        },
+        {
+          "table": "closed_deals",
+          "column": "business_segment",
+          "value": "computers",
+          "jaccard": 0.46
+        }
+      ]
+    },
+    "São Paulo": {
+      "want": "sao paulo",
+      "rank": 6,
+      "jaccard": 0.14,
+      "top": [
+        {
+          "table": "order_reviews",
+          "column": "review_comment_title",
+          "value": "Paulo ",
+          "jaccard": 0.45
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "são paulo",
+          "jaccard": 0.21
+        },
+        {
+          "table": "geolocation",
+          "column": "geolocation_city",
+          "value": "sãopaulo",
+          "jaccard": 0.2
+        }
+      ]
+    }
+  }
+}
