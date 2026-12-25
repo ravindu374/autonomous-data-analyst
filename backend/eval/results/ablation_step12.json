@@ -1,0 +1,222 @@
+{
+  "full_run": "chess_v2",
+  "full_correct": 29,
+  "questions": 40,
+  "full_avg_seconds": 17.2,
+  "full_avg_llm_calls": 3.25,
+  "second_full_run": "chess_vote3 candidate 1",
+  "second_full_correct": 29,
+  "full_runs_disagree_on": [
+    "q74",
+    "q79"
+  ],
+  "noise_threshold_questions": 3,
+  "paper_full": 64.62,
+  "schema_reduction": {
+    "all_columns_vs_selected": 10.8,
+    "free_filter_vs_selected": 4.2
+  },
+  "avg_schema_chars": {
+    "selected": 973,
+    "free_filter": 4060,
+    "all_columns": 10489
+  },
+  "beats_full": [],
+  "rows": [
+    {
+      "ablation": "no_values",
+      "switched_off": "value hints",
+      "source": "ablate_no_values",
+      "questions": 40,
+      "correct": 30,
+      "full_on_same_questions": 29,
+      "change": 1,
+      "noise": true,
+      "gained": [
+        "q55",
+        "q64",
+        "q68"
+      ],
+      "lost": [
+        "q69",
+        "q74"
+      ],
+      "avg_seconds": 15.8,
+      "avg_llm_calls": 3.25,
+      "paper_row": "w/o retrieve_entity & context",
+      "paper_change": -4.76
+    },
+    {
+      "ablation": "no_descriptions",
+      "switched_off": "column descriptions",
+      "source": "ablate_no_descriptions",
+      "questions": 40,
+      "correct": 21,
+      "full_on_same_questions": 29,
+      "change": -8,
+      "noise": false,
+      "gained": [
+        "q50"
+      ],
+      "lost": [
+        "q05",
+        "q08",
+        "q12",
+        "q15",
+        "q22",
+        "q41",
+        "q44",
+        "q60",
+        "q74"
+      ],
+      "avg_seconds": 16.5,
+      "avg_llm_calls": 3.25,
+      "paper_row": "w/o retrieve_entity & context",
+      "paper_change": -4.76
+    },
+    {
+      "ablation": "no_filter",
+      "switched_off": "keyword filter (selector sees all 70 columns)",
+      "source": "ablate_no_filter",
+      "questions": 40,
+      "correct": 28,
+      "full_on_same_questions": 29,
+      "change": -1,
+      "noise": true,
+      "gained": [
+        "q18",
+        "q50",
+        "q55"
+      ],
+      "lost": [
+        "q06",
+        "q17",
+        "q23",
+        "q74"
+      ],
+      "avg_seconds": 20.1,
+      "avg_llm_calls": 3.27,
+      "paper_row": "w/o filter_column",
+      "paper_change": -2.72
+    },
+    {
+      "ablation": "no_selection",
+      "switched_off": "llama3 selection call",
+      "source": "ablate_no_selection",
+      "questions": 40,
+      "correct": 25,
+      "full_on_same_questions": 29,
+      "change": -4,
+      "noise": false,
+      "gained": [
+        "q03",
+        "q50",
+        "q55",
+        "q64",
+        "q79"
+      ],
+      "lost": [
+        "q05",
+        "q09",
+        "q22",
+        "q23",
+        "q38",
+        "q41",
+        "q52",
+        "q60",
+        "q74"
+      ],
+      "avg_seconds": 14.4,
+      "avg_llm_calls": 2.48,
+      "paper_row": "w/o select_tables / w/o select_columns",
+      "paper_change": [
+        -6.12,
+        -5.44
+      ]
+    },
+    {
+      "ablation": "no_schema_selection",
+      "switched_off": "filter and selection (writer sees all 70 columns)",
+      "source": "ablate_no_schema_selection",
+      "questions": 40,
+      "correct": 25,
+      "full_on_same_questions": 29,
+      "change": -4,
+      "noise": false,
+      "gained": [
+        "q18",
+        "q26",
+        "q50",
+        "q55",
+        "q64",
+        "q68",
+        "q79"
+      ],
+      "lost": [
+        "q05",
+        "q06",
+        "q08",
+        "q09",
+        "q23",
+        "q32",
+        "q36",
+        "q38",
+        "q41",
+        "q60",
+        "q74"
+      ],
+      "avg_seconds": 17.0,
+      "avg_llm_calls": 2.5,
+      "paper_row": "Section 3.3: selection can hurt small schemas",
+      "paper_change": null
+    },
+    {
+      "ablation": "no_wide",
+      "switched_off": "wider schema in revisions (our addition)",
+      "source": "ablate_no_wide",
+      "questions": 5,
+      "correct": 1,
+      "full_on_same_questions": 1,
+      "change": 0,
+      "noise": true,
+      "gained": [],
+      "lost": [],
+      "avg_seconds": 30.9,
+      "avg_llm_calls": 5.2,
+      "paper_row": null,
+      "paper_change": null,
+      "note": "run only on the questions that used the wider schema in the full run"
+    },
+    {
+      "ablation": "no_revise",
+      "switched_off": "revisions (attempt 1 kept)",
+      "source": "ablation_offline (replayed, no model calls)",
+      "questions": 40,
+      "correct": 27,
+      "full_on_same_questions": 29,
+      "change": -2,
+      "noise": true,
+      "gained": [],
+      "lost": [
+        "q25",
+        "q32"
+      ],
+      "paper_row": "w/o revise",
+      "paper_change": -6.8
+    },
+    {
+      "ablation": "one_revise",
+      "switched_off": "revisions after the first (1 revision)",
+      "source": "ablation_offline (replayed, no model calls)",
+      "questions": 40,
+      "correct": 29,
+      "full_on_same_questions": 29,
+      "change": 0,
+      "noise": true,
+      "gained": [],
+      "lost": [],
+      "paper_row": "with 1-time revise",
+      "paper_change": -3.4
+    }
+  ]
+}

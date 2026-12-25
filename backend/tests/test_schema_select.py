@@ -1,7 +1,7 @@
 """Step 9: join paths, the selector's repair step, and reading the model's JSON."""
 from services.chess.llm import parse_json
 from services.chess.schema_graph import SchemaGraph
-from services.chess.schema_select import build_prompt, repair
+from services.chess.schema_select import all_columns, build_prompt, repair, schema_text, select_schema
 
 
 def c(table, column, type_="VARCHAR(32)", pk=False, ref="", description=""):
@@ -76,3 +76,35 @@ def test_parse_json_reads_objects_only():
     assert parse_json('Sure! {"sql": "SELECT 1"} done') == {"sql": "SELECT 1"}
     assert parse_json('["orders"]') is None
     assert parse_json("not json") is None
+
+
+def test_descriptions_can_be_left_out():
+    g = graph()
+    on = schema_text({"orders"}, {"orders.order_status"}, g, [])
+    off = schema_text({"orders"}, {"orders.order_status"}, g, [], descriptions=False)
+    assert "Status of the order." in on
+    assert "Status of the order." not in off and "orders.order_status (VARCHAR(20))" in off
+
+
+def test_selection_without_the_model_keeps_what_is_shown():
+    def ask(prompt):
+        raise AssertionError("no model call expected")
+
+    g = graph()
+    tables, columns = all_columns(g)
+    out = select_schema("q", [], [], g, ask, shown=(tables, columns), use_model=False)
+    assert set(out["tables"]) == tables and set(out["columns"]) == columns and not out["fallback"]
+    assert len(columns) == len(COLUMNS)
+
+
+def test_the_selector_can_be_shown_every_column():
+    prompts = []
+
+    def ask(prompt):
+        prompts.append(prompt)
+        return {"tables": ["orders"], "columns": ["orders.order_status"]}, "raw"
+
+    g = graph()
+    out = select_schema("q", [], [], g, ask, shown=all_columns(g))
+    assert "geolocation.geolocation_zip_code_prefix" in prompts[0]
+    assert out["tables"] == ["orders"] and "orders.order_status" in out["columns"]

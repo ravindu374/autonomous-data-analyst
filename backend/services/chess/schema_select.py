@@ -33,21 +33,30 @@ def free_filter(question, keywords, hints, graph, k=KEYWORD_K):
     return tables, columns
 
 
-def describe_column(cid, graph, hints_by_column):
+def all_columns(graph):
+    """Every table and column, for the Step 12 ablations that skip the filter."""
+    tables = set(graph.columns)
+    return tables, {f"{t}.{c}" for t in tables for c in graph.columns[t]}
+
+
+def describe_column(cid, graph, hints_by_column, descriptions=True):
     c = graph.info[cid]
     notes = [c["type"]]
     if c["primary_key"]:
         notes.append("primary key")
     if c["references"]:
         notes.append(f"links to {c['references']}")
-    line = f"  - {cid} ({', '.join(notes)}): {c['description']}"
+    line = f"  - {cid} ({', '.join(notes)})" + (f": {c['description']}" if descriptions else "")
     if cid in hints_by_column:
         line += " Stored values like words in the question: " + ", ".join(f"'{v}'" for v in hints_by_column[cid])
     return line
 
 
-def schema_text(tables, columns, graph, hints):
-    """The schema as the model sees it: tables, columns, value hints, joins."""
+def schema_text(tables, columns, graph, hints, descriptions=True):
+    """The schema as the model sees it: tables, columns, value hints, joins.
+
+    descriptions=False leaves out the column descriptions (a Step 12 ablation).
+    """
     hints_by_column = {}
     for h in hints:
         cid = f"{h['table']}.{h['column']}"
@@ -59,7 +68,7 @@ def schema_text(tables, columns, graph, hints):
         for column in graph.columns[table]:  # database order
             cid = f"{table}.{column}"
             if cid in columns:
-                lines.append(describe_column(cid, graph, hints_by_column))
+                lines.append(describe_column(cid, graph, hints_by_column, descriptions))
     joins = graph.joins(tables)
     if joins:
         lines.append("How the tables join:")
@@ -87,8 +96,9 @@ Answer with JSON only, reasoning first:
 List every column the query uses, including the columns used to join the chosen tables."""
 
 
-def build_prompt(question, tables, columns, graph, hints):
-    return PROMPT.replace("<<SCHEMA>>", schema_text(tables, columns, graph, hints)).replace("<<QUESTION>>", question)
+def build_prompt(question, tables, columns, graph, hints, descriptions=True):
+    schema = schema_text(tables, columns, graph, hints, descriptions)
+    return PROMPT.replace("<<SCHEMA>>", schema).replace("<<QUESTION>>", question)
 
 
 def repair(answer, shown_tables, shown_columns, graph):
@@ -104,12 +114,20 @@ def repair(answer, shown_tables, shown_columns, graph):
     return tables, columns
 
 
-def select_schema(question, keywords, hints, graph, ask_json):
-    """Run all three stages. ask_json(prompt) -> (parsed answer, raw text)."""
-    shown_tables, shown_columns = free_filter(question, keywords, hints, graph)
-    prompt = build_prompt(question, shown_tables, shown_columns, graph, hints)
-    answer, raw = ask_json(prompt)
-    repaired = repair(answer, shown_tables, shown_columns, graph)
+def select_schema(question, keywords, hints, graph, ask_json, shown=None, use_model=True, descriptions=True):
+    """Run all three stages. ask_json(prompt) -> (parsed answer, raw text).
+
+    Step 12 ablations: shown replaces the free filter's (tables, columns), e.g.
+    with all_columns(graph); use_model=False skips the llama3 call and keeps
+    everything shown; descriptions=False leaves column descriptions out.
+    """
+    shown_tables, shown_columns = shown or free_filter(question, keywords, hints, graph)
+    if use_model:
+        prompt = build_prompt(question, shown_tables, shown_columns, graph, hints, descriptions)
+        answer, raw = ask_json(prompt)
+        repaired = repair(answer, shown_tables, shown_columns, graph)
+    else:
+        prompt, answer, raw, repaired = "", None, "", (shown_tables, shown_columns)
     fallback = repaired is None
     tables, columns = (shown_tables, shown_columns) if fallback else repaired
     kept_hints = [h for h in hints if f"{h['table']}.{h['column']}" in columns]

@@ -15,7 +15,7 @@ from services.chess.column_index import read_columns
 from services.chess.keywords import extract_keywords
 from services.chess.llm import ask_json
 from services.chess.schema_graph import SchemaGraph
-from services.chess.schema_select import schema_text, select_schema
+from services.chess.schema_select import all_columns, schema_text, select_schema
 from services.chess.sql_writer import write_sql
 from services.chess.value_match import format_hint, match_values
 from services.chess.vote import vote
@@ -35,6 +35,25 @@ PROMPT_VERSION = 2
 # low-budget setup.
 CANDIDATES = int(os.getenv("CHESS_CANDIDATES", "1"))
 SAMPLE_TEMPERATURE = 0.5
+
+# Step 12: switch off one part at a time, as in the paper's ablation (Table 4).
+# Measured on dev (eval/results/ablation_step12.json, full pipeline 29/40, two
+# full runs differ on 2 questions): column descriptions -8, the selection call
+# -4, filter and selection together -4 (the writer adds needless joins when it
+# sees all 70 columns), revisions -2, keyword filter -1 but 2.9 s slower, value
+# hints +1 (they fix q69 but lure q55, q64 and q68 into the wrong table), wider
+# schema in revisions 0 on its 5 questions but one fewer call. Nothing beats
+# the full pipeline by 3 or more, so every part stays on.
+ABLATIONS = {
+    "no_values": "no value hints (the paper's retrieve_entity)",
+    "no_filter": "the selector sees all 70 columns, no keyword filter (filter_column)",
+    "no_selection": "no llama3 selection call; the writer gets the free filter's schema (select_tables, select_columns)",
+    "no_schema_selection": "no filter and no selection; the writer gets all 70 columns (the paper's small-schema caveat)",
+    "no_descriptions": "column descriptions left out of the prompts (part of the paper's context retrieval)",
+    "no_wide": "revisions never see the wider schema (an addition to the paper)",
+}
+SHOWS_WHOLE_SCHEMA = {"no_filter", "no_schema_selection"}  # these prompts need a bigger context window
+ABLATE = None
 
 _graph = None
 
@@ -59,8 +78,12 @@ def _candidate_summary(candidate, group):
     }
 
 
-def answer_question(question, explain=False, widen_on_unknown=True, candidates=None):
+def answer_question(question, explain=False, widen_on_unknown=True, candidates=None, ablate=None):
     n_candidates = candidates or CANDIDATES
+    ablate = ablate or ABLATE
+    if ablate is not None and ablate not in ABLATIONS:
+        raise ValueError(f"unknown ablation {ablate!r}; choose from {sorted(ABLATIONS)}")
+    descriptions = ablate != "no_descriptions"
     g = graph()
     seconds = {}
 
@@ -69,19 +92,22 @@ def answer_question(question, explain=False, widen_on_unknown=True, candidates=N
     seconds["keywords"] = time.perf_counter() - start
 
     start = time.perf_counter()
-    hints = match_values(keywords)
+    hints = [] if ablate == "no_values" else match_values(keywords)
     seconds["values"] = time.perf_counter() - start
 
     start = time.perf_counter()
-    selection = select_schema(question, keywords, hints, g, ask_json)
+    shown = all_columns(g) if ablate in SHOWS_WHOLE_SCHEMA else None
+    use_model = ablate not in ("no_selection", "no_schema_selection")
+    selection = select_schema(question, keywords, hints, g, ask_json, shown=shown, use_model=use_model,
+                              descriptions=descriptions)
     seconds["select"] = time.perf_counter() - start
 
     start = time.perf_counter()
-    chosen = schema_text(set(selection["tables"]), set(selection["columns"]), g, hints)
+    chosen = schema_text(set(selection["tables"]), set(selection["columns"]), g, hints, descriptions)
     wide = None
-    if widen_on_unknown:
+    if widen_on_unknown and ablate != "no_wide":
         ff = selection["free_filter"]
-        wide = schema_text(set(ff["tables"]), set(ff["columns"]), g, hints)
+        wide = schema_text(set(ff["tables"]), set(ff["columns"]), g, hints, descriptions)
     written = []
     for k in range(n_candidates):
         sampling = None if k == 0 else {"temperature": SAMPLE_TEMPERATURE, "seed": k}
@@ -113,6 +139,9 @@ def answer_question(question, explain=False, widen_on_unknown=True, candidates=N
         "candidates": [_candidate_summary(c, grp) for c, grp in zip(written, ballot["group_of"])],
         "vote": {"winner": ballot["winner"], "groups": ballot["groups"]},
         "seconds": {k: round(v, 2) for k, v in seconds.items()},
+        "schema_chars": len(chosen),  # what the writer was shown, a stand-in for prompt tokens
     }
+    if ablate:
+        trace["ablate"] = ablate
     return {"tables": selection["tables"], "sql": sql, "result": result, "explanation": explanation,
             "trace": trace, "candidates": written}

@@ -1,0 +1,4922 @@
+{
+  "name": "ablate_no_values",
+  "pipeline": "chess",
+  "split": "dev",
+  "temperature": 0.0,
+  "model": "llama3",
+  "commit": "c9d27c8",
+  "started": "2026-12-25 17:36",
+  "chess_prompt_version": 2,
+  "keyword_model_on": "cpu",
+  "chess_candidates": 1,
+  "ablate": "no_values",
+  "ablate_meaning": "no value hints (the paper's retrieve_entity)",
+  "summary": {
+    "chess": {
+      "avg_sql_attempts": 1.25,
+      "revised": 7,
+      "wide_schema_used": 4,
+      "selector_fallbacks": 0,
+      "avg_stage_seconds": {
+        "keywords": 3.65,
+        "select": 5.68,
+        "values": 0.0,
+        "vote": 0.0,
+        "write": 6.43
+      }
+    },
+    "questions": 40,
+    "correct": 30,
+    "correct_relaxed": 30,
+    "accuracy": 75.0,
+    "accuracy_relaxed": 75.0,
+    "all_gold_tables_shown": 40,
+    "avg_seconds": 15.8,
+    "avg_llm_calls": 3.25,
+    "labels": {
+      "correct": 30,
+      "wrong_logic": 8,
+      "wrong_table": 1,
+      "wrong_value": 1
+    },
+    "by_category": {
+      "simple": {
+        "n": 6,
+        "correct": 5,
+        "correct_relaxed": 5
+      },
+      "join2": {
+        "n": 6,
+        "correct": 5,
+        "correct_relaxed": 5
+      },
+      "join3": {
+        "n": 7,
+        "correct": 5,
+        "correct_relaxed": 5
+      },
+      "date": {
+        "n": 5,
+        "correct": 4,
+        "correct_relaxed": 4
+      },
+      "ranking": {
+        "n": 4,
+        "correct": 3,
+        "correct_relaxed": 3
+      },
+      "value": {
+        "n": 7,
+        "correct": 6,
+        "correct_relaxed": 6
+      },
+      "tricky": {
+        "n": 5,
+        "correct": 2,
+        "correct_relaxed": 2
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "q03",
+      "category": "simple",
+      "question": "How many sellers are there in each state?",
+      "gold_sql": "SELECT seller_state, COUNT(*) AS sellers\nFROM sellers\nGROUP BY seller_state",
+      "sql": "SELECT geolocation_state, COUNT(*) AS num_sellers FROM sellers JOIN geolocation ON sellers.seller_zip_code_prefix = geolocation.geolocation_zip_code_prefix GROUP BY geolocation_state",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 22,
+      "gold_rows": 23,
+      "tables_shown": [
+        "geolocation",
+        "sellers"
+      ],
+      "gold_tables": [
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 27.08,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "sellers",
+          "state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "geolocation",
+            "sellers"
+          ],
+          "columns": [
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of sellers in each state, which requires joining the sellers table with the geolocation table to get the state information. The closed_deals table is not needed for this question.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT geolocation_state, COUNT(*) AS num_sellers FROM sellers JOIN geolocation ON sellers.seller_zip_code_prefix = geolocation.geolocation_zip_code_prefix GROUP BY geolocation_state",
+            "problem": null,
+            "reasoning": "This query joins the sellers table with the geolocation table on the seller_zip_code_prefix to get the state information for each seller. It then groups the results by state and counts the number of sellers in each state.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT geolocation_state, COUNT(*) AS num_sellers FROM sellers JOIN geolocation ON sellers.seller_zip_code_prefix = geolocation.geolocation_zip_code_prefix GROUP BY geolocation_state",
+            "sampling": null,
+            "rows": 22,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 8.75,
+          "values": 0.0,
+          "select": 13.44,
+          "write": 4.83,
+          "vote": 0.0
+        },
+        "schema_chars": 998,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q05",
+      "category": "simple",
+      "question": "How many products have no category?",
+      "gold_sql": "SELECT COUNT(*) AS products\nFROM products\nWHERE product_category_name IS NULL",
+      "sql": "SELECT COUNT(*) FROM products WHERE product_category_name IS NULL",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "category_translation",
+        "products"
+      ],
+      "gold_tables": [
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 17.52,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "products",
+          "no category"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "category_translation",
+            "closed_deals",
+            "order_items",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "products.product_category_name",
+            "products.product_id",
+            "products.product_length_cm",
+            "products.product_photos_qty",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "category_translation",
+            "products"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "products.product_category_name"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of products with no category, which is stored in the products table. The products table has a column product_category_name that can be used to filter out products with a category.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM products WHERE product_category_name IS NULL",
+            "problem": null,
+            "reasoning": "The query joins the products table with the category_translation table to translate the Portuguese product category names into English. It then filters out products that have a category translation, effectively returning only products with no category.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM products WHERE product_category_name IS NULL",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 8.44,
+          "values": 0.0,
+          "select": 6.23,
+          "write": 2.85,
+          "vote": 0.0
+        },
+        "schema_chars": 654,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q06",
+      "category": "simple",
+      "question": "What is the average review score?",
+      "gold_sql": "SELECT AVG(review_score) AS avg_score\nFROM order_reviews",
+      "sql": "SELECT AVG(review_score) AS average_review_score FROM order_reviews",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "order_reviews",
+        "orders"
+      ],
+      "gold_tables": [
+        "order_reviews"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 10.2,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "average",
+          "review score"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.average_stock",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_comment_message",
+            "order_reviews.review_comment_title",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "order_reviews",
+            "orders"
+          ],
+          "columns": [
+            "order_reviews.order_id",
+            "order_reviews.review_score",
+            "orders.order_id"
+          ],
+          "hints": [],
+          "reasoning": "To find the average review score, we need to join the order_reviews table with the orders table to get the order_id, and then group the results by the order_id and calculate the average review score.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT AVG(review_score) AS average_review_score FROM order_reviews",
+            "problem": null,
+            "reasoning": "The query calculates the average review score by grouping the review scores by order ID and then calculating the average score for each group. This is done by using the AVG function with the review_score column.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT AVG(review_score) AS average_review_score FROM order_reviews",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 2.86,
+          "values": 0.0,
+          "select": 4.49,
+          "write": 2.85,
+          "vote": 0.0
+        },
+        "schema_chars": 502,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q08",
+      "category": "simple",
+      "question": "How many marketing leads came from each origin channel?",
+      "gold_sql": "SELECT origin, COUNT(*) AS leads\nFROM marketing_qualified_leads\nGROUP BY origin",
+      "sql": "SELECT marketing_qualified_leads.origin, COUNT(*) AS lead_count FROM marketing_qualified_leads GROUP BY marketing_qualified_leads.origin",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 11,
+      "gold_rows": 11,
+      "tables_shown": [
+        "closed_deals",
+        "marketing_qualified_leads"
+      ],
+      "gold_tables": [
+        "marketing_qualified_leads"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 11.92,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "marketing leads",
+          "origin channel"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "marketing_qualified_leads",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_lng",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "marketing_qualified_leads.landing_page_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals",
+            "marketing_qualified_leads"
+          ],
+          "columns": [
+            "closed_deals.mql_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of marketing leads that came from each origin channel, which is stored in the `marketing_qualified_leads` table. We need to join this table with `closed_deals` to get the count of leads for each origin.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT marketing_qualified_leads.origin, COUNT(*) AS lead_count FROM marketing_qualified_leads GROUP BY marketing_qualified_leads.origin",
+            "problem": null,
+            "reasoning": "The query groups the marketing leads by their origin channel and counts the number of leads for each channel, providing the desired answer.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT marketing_qualified_leads.origin, COUNT(*) AS lead_count FROM marketing_qualified_leads GROUP BY marketing_qualified_leads.origin",
+            "sampling": null,
+            "rows": 11,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 2.9,
+          "values": 0.0,
+          "select": 5.91,
+          "write": 3.1,
+          "vote": 0.0
+        },
+        "schema_chars": 776,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q09",
+      "category": "simple",
+      "question": "How many different zip code prefixes have geolocation data?",
+      "gold_sql": "SELECT COUNT(DISTINCT geolocation_zip_code_prefix) AS zip_prefixes\nFROM geolocation",
+      "sql": "SELECT COUNT(DISTINCT geolocation.geolocation_zip_code_prefix) FROM geolocation",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "geolocation"
+      ],
+      "gold_tables": [
+        "geolocation"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 10.84,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "zip code prefixes",
+          "geolocation data"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "customers",
+            "geolocation",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_lat",
+            "geolocation.geolocation_lng",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "geolocation"
+          ],
+          "columns": [
+            "geolocation.geolocation_zip_code_prefix"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of different zip code prefixes with geolocation data, which is stored in the geolocation table. The query needs to filter on the geolocation table and count the unique zip code prefixes.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(DISTINCT geolocation.geolocation_zip_code_prefix) FROM geolocation",
+            "problem": null,
+            "reasoning": "The query uses the `geolocation` table and counts the number of distinct `geolocation_zip_code_prefix` values, which represents the number of different zip code prefixes with geolocation data.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(DISTINCT geolocation.geolocation_zip_code_prefix) FROM geolocation",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.09,
+          "values": 0.0,
+          "select": 4.51,
+          "write": 3.24,
+          "vote": 0.0
+        },
+        "schema_chars": 277,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q12",
+      "category": "simple",
+      "question": "How many closed deals are there for each business type?",
+      "gold_sql": "SELECT business_type, COUNT(*) AS deals\nFROM closed_deals\nGROUP BY business_type",
+      "sql": "SELECT business_type, COUNT(*) AS deal_count FROM closed_deals GROUP BY business_type",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 4,
+      "gold_rows": 4,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 9.66,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "closed deals",
+          "business type"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.business_type",
+            "closed_deals.has_company",
+            "closed_deals.has_gtin",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals"
+          ],
+          "columns": [
+            "closed_deals.business_type",
+            "closed_deals.sr_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the count of closed deals for each business type, which is stored in the 'business_type' column of the 'closed_deals' table. We only need the 'closed_deals' table to answer this question.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT business_type, COUNT(*) AS deal_count FROM closed_deals GROUP BY business_type",
+            "problem": null,
+            "reasoning": "The query groups the closed deals by business type and counts the number of deals for each type, providing the desired answer.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT business_type, COUNT(*) AS deal_count FROM closed_deals GROUP BY business_type",
+            "sampling": null,
+            "rows": 4,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 2.94,
+          "values": 0.0,
+          "select": 4.24,
+          "write": 2.48,
+          "vote": 0.0
+        },
+        "schema_chars": 278,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q15",
+      "category": "join2",
+      "question": "How many order items were sold by sellers in each state?",
+      "gold_sql": "SELECT s.seller_state, COUNT(*) AS items\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state",
+      "sql": "SELECT sellers.seller_state, COUNT(order_items.order_item_id) AS num_items FROM order_items INNER JOIN sellers ON order_items.seller_id = sellers.seller_id GROUP BY sellers.seller_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 23,
+      "gold_rows": 23,
+      "tables_shown": [
+        "order_items",
+        "sellers"
+      ],
+      "gold_tables": [
+        "order_items",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.12,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "order items",
+          "sold",
+          "sellers",
+          "each state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "order_items",
+            "sellers"
+          ],
+          "columns": [
+            "order_items.order_item_id",
+            "order_items.seller_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to count the number of order items sold by sellers in each state. We can use the `sellers` table to get the state information and the `order_items` table to get the count of order items.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT sellers.seller_state, COUNT(order_items.order_item_id) AS num_items FROM order_items INNER JOIN sellers ON order_items.seller_id = sellers.seller_id GROUP BY sellers.seller_state",
+            "problem": null,
+            "reasoning": "This query groups order items by seller state and counts the number of items sold in each state.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT sellers.seller_state, COUNT(order_items.order_item_id) AS num_items FROM order_items INNER JOIN sellers ON order_items.seller_id = sellers.seller_id GROUP BY sellers.seller_state",
+            "sampling": null,
+            "rows": 23,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.29,
+          "values": 0.0,
+          "select": 5.53,
+          "write": 3.29,
+          "vote": 0.0
+        },
+        "schema_chars": 863,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q17",
+      "category": "join2",
+      "question": "How many products are there in each product category, using the English category names?",
+      "gold_sql": "SELECT t.product_category_name_english, COUNT(*) AS products\nFROM products p\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english",
+      "sql": "SELECT category_translation.product_category_name_english, COUNT(*) AS product_count FROM products JOIN category_translation ON products.product_category_name = category_translation.product_category_name GROUP BY category_translation.product_category_name_english",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 71,
+      "gold_rows": 71,
+      "tables_shown": [
+        "category_translation",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.05,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "products",
+          "product category",
+          "English category names"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "category_translation",
+            "closed_deals",
+            "customers",
+            "order_items",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_city",
+            "customers.customer_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_category_name",
+            "products.product_id",
+            "products.product_length_cm",
+            "products.product_photos_qty",
+            "sellers.seller_city",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "category_translation",
+            "products"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "products.product_category_name",
+            "products.product_id"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to join the products table with the category_translation table to get the English category names, and then group the products by their categories.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT category_translation.product_category_name_english, COUNT(*) AS product_count FROM products JOIN category_translation ON products.product_category_name = category_translation.product_category_name GROUP BY category_translation.product_category_name_english",
+            "problem": null,
+            "reasoning": "The query joins the products table with the category_translation table to translate the Portuguese product category names to English. It then groups the results by the English category name and counts the number of products in each category.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT category_translation.product_category_name_english, COUNT(*) AS product_count FROM products JOIN category_translation ON products.product_category_name = category_translation.product_category_name GROUP BY category_translation.product_category_name_english",
+            "sampling": null,
+            "rows": 71,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.2,
+          "values": 0.0,
+          "select": 4.67,
+          "write": 4.19,
+          "vote": 0.0
+        },
+        "schema_chars": 900,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q18",
+      "category": "join2",
+      "question": "What is the total payment value of orders placed in 2017?",
+      "gold_sql": "SELECT SUM(p.payment_value) AS total_payment_value\nFROM payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_purchase_timestamp >= '2017-01-01'\n  AND o.order_purchase_timestamp < '2018-01-01'",
+      "sql": "SELECT SUM(payments.payment_value) AS total_payment_value FROM orders JOIN closed_deals ON orders.order_id = closed_deals.mql_id JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM closed_deals.won_date) = 2017",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "orders",
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 19.62,
+      "llm_calls": 4,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "total payment value",
+          "orders",
+          "placed",
+          "2017"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "marketing_qualified_leads",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.has_gtin",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.won_date",
+            "customers.customer_id",
+            "customers.customer_state",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.mql_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_items.shipping_limit_date",
+            "order_reviews.order_id",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "payments.payment_type",
+            "payments.payment_value",
+            "products.product_category_name",
+            "products.product_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders",
+            "payments"
+          ],
+          "columns": [
+            "orders.order_id",
+            "payments.order_id",
+            "payments.payment_value"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the total payment value of orders placed in 2017, which requires the orders and payments tables. The orders table has the order date, and the payments table has the payment value.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT SUM(payments.payment_value) AS total_payment_value FROM orders JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM orders.order_date) = 2017",
+            "problem": "(psycopg2.errors.UndefinedColumn) column orders.order_date does not exist",
+            "reasoning": "The query filters orders placed in 2017 by checking the order date, then sums the payment values for those orders. This ensures that only payments from 2017 are included in the total.",
+            "wide_schema_next": true
+          },
+          {
+            "sql": "SELECT SUM(payments.payment_value) AS total_payment_value FROM orders JOIN closed_deals ON orders.order_id = closed_deals.mql_id JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM closed_deals.won_date) = 2017",
+            "problem": null,
+            "reasoning": "The query is trying to access the 'order_date' column in the 'orders' table, but this column does not exist. The correct column to use is 'won_date' from the 'closed_deals' table, which is linked to the 'orders' table through the 'mql_id'.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT SUM(payments.payment_value) AS total_payment_value FROM orders JOIN closed_deals ON orders.order_id = closed_deals.mql_id JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM closed_deals.won_date) = 2017",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 2,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.52,
+          "values": 0.0,
+          "select": 4.96,
+          "write": 11.14,
+          "vote": 0.0
+        },
+        "schema_chars": 480,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q20",
+      "category": "join2",
+      "question": "What is the average item price for each seller state?",
+      "gold_sql": "SELECT s.seller_state, AVG(oi.price) AS avg_item_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nGROUP BY s.seller_state",
+      "sql": "SELECT sellers.seller_state, AVG(order_items.price) AS avg_price FROM order_items INNER JOIN sellers ON order_items.seller_id = sellers.seller_id GROUP BY sellers.seller_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 23,
+      "gold_rows": 23,
+      "tables_shown": [
+        "order_items",
+        "sellers"
+      ],
+      "gold_tables": [
+        "order_items",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.78,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "average",
+          "item price",
+          "seller state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.average_stock",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "order_items",
+            "sellers"
+          ],
+          "columns": [
+            "order_items.price",
+            "order_items.seller_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ],
+          "hints": [],
+          "reasoning": "To find the average item price for each seller state, we need to join the order_items table with the sellers table to get the seller state, and then group the results by seller state and calculate the average price.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT sellers.seller_state, AVG(order_items.price) AS avg_price FROM order_items INNER JOIN sellers ON order_items.seller_id = sellers.seller_id GROUP BY sellers.seller_state",
+            "problem": null,
+            "reasoning": "The query groups order items by seller state and calculates the average price for each state. This is achieved by joining the order_items table with the sellers table on the seller_id column and then grouping the results by the seller_state column.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT sellers.seller_state, AVG(order_items.price) AS avg_price FROM order_items INNER JOIN sellers ON order_items.seller_id = sellers.seller_id GROUP BY sellers.seller_state",
+            "sampling": null,
+            "rows": 23,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.2,
+          "values": 0.0,
+          "select": 5.2,
+          "write": 4.38,
+          "vote": 0.0
+        },
+        "schema_chars": 807,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q22",
+      "category": "join2",
+      "question": "For each business segment, how many order items were sold by sellers from closed deals? Include only segments with at least one sale.",
+      "gold_sql": "SELECT d.business_segment, COUNT(*) AS items\nFROM closed_deals d\nJOIN order_items oi ON oi.seller_id = d.seller_id\nGROUP BY d.business_segment",
+      "sql": "SELECT cd.business_segment, COUNT(oi.order_id) AS num_orders FROM closed_deals cd INNER JOIN order_items oi ON cd.seller_id = oi.seller_id GROUP BY cd.business_segment HAVING COUNT(oi.order_id) > 0",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 29,
+      "gold_rows": 29,
+      "tables_shown": [
+        "closed_deals",
+        "order_items",
+        "sellers"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "order_items"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 14.61,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "business segment",
+          "order items",
+          "sold",
+          "sellers",
+          "closed deals"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.business_type",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.has_company",
+            "closed_deals.has_gtin",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.sdr_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_city",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.seller_id",
+            "sellers.seller_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of order items sold by sellers from closed deals, grouped by business segment. To answer this, we need to join the order_items and closed_deals tables to get the seller_id and business_segment, and then group and count the order items.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT cd.business_segment, COUNT(oi.order_id) AS num_orders FROM closed_deals cd INNER JOIN order_items oi ON cd.seller_id = oi.seller_id GROUP BY cd.business_segment HAVING COUNT(oi.order_id) > 0",
+            "problem": null,
+            "reasoning": "This query joins the closed_deals and order_items tables to count the number of order items sold by sellers from closed deals, grouped by business segment. It only includes segments with at least one sale.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT cd.business_segment, COUNT(oi.order_id) AS num_orders FROM closed_deals cd INNER JOIN order_items oi ON cd.seller_id = oi.seller_id GROUP BY cd.business_segment HAVING COUNT(oi.order_id) > 0",
+            "sampling": null,
+            "rows": 29,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.72,
+          "values": 0.0,
+          "select": 5.87,
+          "write": 5.01,
+          "vote": 0.0
+        },
+        "schema_chars": 1041,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q23",
+      "category": "join2",
+      "question": "How many sellers recruited through closed deals made at least one sale?",
+      "gold_sql": "SELECT COUNT(DISTINCT d.seller_id) AS sellers\nFROM closed_deals d\nJOIN order_items oi ON oi.seller_id = d.seller_id",
+      "sql": "SELECT COUNT(DISTINCT sellers.seller_id) FROM closed_deals INNER JOIN sellers ON closed_deals.seller_id = sellers.seller_id LEFT JOIN order_items ON sellers.seller_id = order_items.seller_id WHERE closed_deals.seller_id IS NOT NULL AND order_items.order_id IS NOT NULL",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "order_items"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 14.4,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "sellers",
+          "recruited",
+          "closed deals",
+          "made",
+          "sales"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "marketing_qualified_leads",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.business_type",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.has_company",
+            "closed_deals.has_gtin",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.landing_page_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_answer_timestamp",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_city",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of sellers who made at least one sale, which is stored in the orders table. The closed_deals table is needed to filter the sellers by their recruitment method.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(DISTINCT sellers.seller_id) FROM closed_deals INNER JOIN sellers ON closed_deals.seller_id = sellers.seller_id LEFT JOIN order_items ON sellers.seller_id = order_items.seller_id WHERE closed_deals.seller_id IS NOT NULL AND order_items.order_id IS NOT NULL",
+            "problem": null,
+            "reasoning": "The query joins the `closed_deals` and `order_items` tables to count the number of sellers who made at least one sale. It filters the results to only include sellers who were recruited through closed deals.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(DISTINCT sellers.seller_id) FROM closed_deals INNER JOIN sellers ON closed_deals.seller_id = sellers.seller_id LEFT JOIN order_items ON sellers.seller_id = order_items.seller_id WHERE closed_deals.seller_id IS NOT NULL AND order_items.order_id IS NOT NULL",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.64,
+          "values": 0.0,
+          "select": 4.98,
+          "write": 5.78,
+          "vote": 0.0
+        },
+        "schema_chars": 1211,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q25",
+      "category": "join3",
+      "question": "What is the total item price for each customer state?",
+      "gold_sql": "SELECT c.customer_state, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nGROUP BY c.customer_state",
+      "sql": "SELECT customers.customer_state, SUM(order_items.price) AS total_item_price FROM customers JOIN orders ON customers.customer_id = orders.customer_id JOIN order_items ON orders.order_id = order_items.order_id GROUP BY customers.customer_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 27,
+      "gold_rows": 27,
+      "tables_shown": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 19.99,
+      "llm_calls": 4,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "total item price",
+          "customer state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "order_items",
+            "orders"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_state",
+            "order_items.order_id",
+            "order_items.price",
+            "order_items.product_id",
+            "orders.customer_id",
+            "orders.order_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the total item price for each customer state, which requires joining the orders and order_items tables to get the order_id and product_id, and then grouping by the customer_state column in the customers table.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT customers.customer_state, SUM(order_items.price) AS total_item_price FROM customers JOIN order_items ON customers.customer_id = order_items.customer_id GROUP BY customers.customer_state",
+            "problem": "(psycopg2.errors.UndefinedColumn) column order_items.customer_id does not exist",
+            "reasoning": "The query joins the `customers` and `order_items` tables on the `customer_id` column to get the total item price for each customer state. It then groups the results by `customer_state` and calculates the sum of `price` for each group.",
+            "wide_schema_next": true
+          },
+          {
+            "sql": "SELECT customers.customer_state, SUM(order_items.price) AS total_item_price FROM customers JOIN orders ON customers.customer_id = orders.customer_id JOIN order_items ON orders.order_id = order_items.order_id GROUP BY customers.customer_state",
+            "problem": null,
+            "reasoning": "The query is trying to join customers with order_items on customer_id, but order_items does not have a customer_id column. Instead, it has an order_id that links to orders, which in turn links to customers. So, we need to join customers with orders and then with order_items.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT customers.customer_state, SUM(order_items.price) AS total_item_price FROM customers JOIN orders ON customers.customer_id = orders.customer_id JOIN order_items ON orders.order_id = order_items.order_id GROUP BY customers.customer_state",
+            "sampling": null,
+            "rows": 27,
+            "error": null,
+            "sql_attempts": 2,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.02,
+          "values": 0.0,
+          "select": 5.74,
+          "write": 11.23,
+          "vote": 0.0
+        },
+        "schema_chars": 1217,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q26",
+      "category": "join3",
+      "question": "How many items in each product category were bought by customers in S\u00e3o Paulo state? Use the English category names.",
+      "gold_sql": "SELECT t.product_category_name_english, COUNT(*) AS items\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN products p ON p.product_id = oi.product_id\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nWHERE c.customer_state = 'SP'\nGROUP BY t.product_category_name_english",
+      "sql": "SELECT c.product_category_name_english, COUNT(o.product_id) AS num_items FROM order_items o JOIN products p ON o.product_id = p.product_id LEFT JOIN category_translation c ON p.product_category_name = c.product_category_name AND p.product_category_name != '' JOIN customers cu ON o.order_id = cu.customer_id WHERE cu.customer_state = 'SP' GROUP BY c.product_category_name_english",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_table",
+      "error": null,
+      "rows": 0,
+      "gold_rows": 70,
+      "tables_shown": [
+        "category_translation",
+        "customers",
+        "order_items",
+        "orders",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "customers",
+        "order_items",
+        "orders",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 45.15,
+      "llm_calls": 6,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "items",
+          "product category",
+          "bought",
+          "customers",
+          "S\u00e3o Paulo state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "category_translation",
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "closed_deals.business_segment",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_category_name",
+            "products.product_id",
+            "products.product_length_cm",
+            "products.product_photos_qty",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "category_translation",
+            "customers",
+            "order_items",
+            "orders",
+            "products"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "customers.customer_id",
+            "customers.customer_state",
+            "order_items.order_id",
+            "order_items.product_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_category_name",
+            "products.product_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of items bought by customers in S\u00e3o Paulo state, grouped by product category. We need the `category_translation` table to translate the product category names from Portuguese to English, the `orders` table to get the customer information, the `order_items` table to get the item information, and the `products` table to get the product category information.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT c.product_category_name_english, COUNT(o.product_id) AS num_items FROM order_items o JOIN products p ON o.product_id = p.product_id JOIN category_translation c ON p.product_category_name = c.product_category_name JOIN customers cu ON o.order_id = cu.customer_id WHERE cu.customer_state = 'SP' GROUP BY c.product_category_name_english",
+            "problem": "It ran without an error but returned no rows. Check the filter values (use the exact stored values listed), the join conditions and any date conditions.",
+            "reasoning": "The query joins the order_items and products tables to get the product categories and the number of items bought in each category. It then filters the results to only include customers from S\u00e3o Paulo state. Finally, it uses the category_translation table to translate the Portuguese product category names to English.",
+            "wide_schema_next": false
+          },
+          {
+            "sql": "SELECT c.product_category_name_english, COUNT(o.product_id) AS num_items FROM order_items o JOIN products p ON o.product_id = p.product_id LEFT JOIN category_translation c ON p.product_category_name = c.product_category_name AND p.product_category_name != '' JOIN customers cu ON o.order_id = cu.customer_id WHERE cu.customer_state = 'SP' GROUP BY c.product_category_name_english",
+            "problem": "It ran without an error but returned no rows. Check the filter values (use the exact stored values listed), the join conditions and any date conditions.",
+            "reasoning": "The query is not returning any rows because there are 610 products in the products table that have an empty product_category_name, which means they don't have a corresponding entry in the category_translation table. Therefore, the join with category_translation is not matching for these products. To fix this, we need to include products with empty product_category_name in the query, and then join with category_translation only for products that have a translation. We can do this by adding a LEFT JOIN instead of an INNER JOIN for the category_translation table.",
+            "wide_schema_next": false
+          },
+          {
+            "sql": "SELECT c.product_category_name_english, COUNT(o.product_id) AS num_items FROM order_items o JOIN products p ON o.product_id = p.product_id JOIN customers cu ON o.order_id = cu.customer_id WHERE cu.customer_state = 'SP' GROUP BY c.product_category_name_english LEFT JOIN category_translation c ON p.product_category_name = c.product_category_name AND p.product_category_name != ''",
+            "problem": "(psycopg2.errors.SyntaxError) syntax error at or near \"LEFT\"",
+            "reasoning": "The query is not returning any rows because it's filtering out products with empty category names (p.product_category_name != ''). In the products table, there are 610 products with empty category names. The query should include these products in the count. Also, the join with category_translation is not necessary for the products with empty category names. The corrected query should include these products and use the product_category_name_english from category_translation for products with non-empty category names.",
+            "wide_schema_next": false
+          },
+          {
+            "sql": "SELECT c.product_category_name_english, COUNT(o.product_id) AS num_items FROM order_items o JOIN products p ON o.product_id = p.product_id JOIN customers cu ON o.order_id = cu.customer_id JOIN category_translation c ON p.product_category_name = c.product_category_name JOIN category_translation c ON p.product_category_name != '' GROUP BY c.product_category_name_english WHERE cu.customer_state = 'SP'",
+            "problem": "(psycopg2.errors.SyntaxError) syntax error at or near \"WHERE\"",
+            "reasoning": "The issue is that the LEFT JOIN is being used incorrectly. The LEFT JOIN should be used before the GROUP BY clause, not after. Also, the join condition for the category_translation table is incorrect. It should be joined with the products table, not the category_translation table itself. Finally, the WHERE clause should be applied after the GROUP BY clause.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT c.product_category_name_english, COUNT(o.product_id) AS num_items FROM order_items o JOIN products p ON o.product_id = p.product_id LEFT JOIN category_translation c ON p.product_category_name = c.product_category_name AND p.product_category_name != '' JOIN customers cu ON o.order_id = cu.customer_id WHERE cu.customer_state = 'SP' GROUP BY c.product_category_name_english",
+            "sampling": null,
+            "rows": 0,
+            "error": null,
+            "sql_attempts": 4,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 4.1,
+          "values": 0.0,
+          "select": 8.58,
+          "write": 32.47,
+          "vote": 0.0
+        },
+        "schema_chars": 2037,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q29",
+      "category": "join3",
+      "question": "For each customer state, how many order items were sold by a seller located in the same state as the customer?",
+      "gold_sql": "SELECT c.customer_state, COUNT(*) AS items\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN sellers s ON s.seller_id = oi.seller_id\nWHERE s.seller_state = c.customer_state\nGROUP BY c.customer_state",
+      "sql": "SELECT c.customer_state, COUNT(oi.order_id) AS order_items_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id JOIN sellers s ON oi.seller_id = s.seller_id WHERE c.customer_state = s.seller_state GROUP BY c.customer_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 17,
+      "gold_rows": 17,
+      "tables_shown": [
+        "customers",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 16.34,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "customer state",
+          "order items",
+          "seller",
+          "same state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_state",
+            "order_items.order_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the count of order items sold by a seller located in the same state as the customer, for each customer state. This requires joining the orders table with the customers and sellers tables to get the customer state and seller state, and then grouping by the customer state and counting the order items.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT c.customer_state, COUNT(oi.order_id) AS order_items_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id JOIN sellers s ON oi.seller_id = s.seller_id WHERE c.customer_state = s.seller_state GROUP BY c.customer_state",
+            "problem": null,
+            "reasoning": "The query joins the customers, order_items, and sellers tables to count the number of order items sold by a seller located in the same state as the customer. It groups the results by customer state and returns the count for each state.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT c.customer_state, COUNT(oi.order_id) AS order_items_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id JOIN sellers s ON oi.seller_id = s.seller_id WHERE c.customer_state = s.seller_state GROUP BY c.customer_state",
+            "sampling": null,
+            "rows": 17,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.59,
+          "values": 0.0,
+          "select": 6.68,
+          "write": 6.08,
+          "vote": 0.0
+        },
+        "schema_chars": 1580,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q30",
+      "category": "join3",
+      "question": "How many sellers have sold items to customers in more than 10 different states?",
+      "gold_sql": "SELECT COUNT(*) AS sellers\nFROM (\n    SELECT oi.seller_id\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN customers c ON c.customer_id = o.customer_id\n    GROUP BY oi.seller_id\n    HAVING COUNT(DISTINCT c.customer_state) > 10\n) AS wide_sellers",
+      "sql": "SELECT cd.seller_id, COUNT(DISTINCT c.customer_state) AS num_states FROM closed_deals cd JOIN order_items oi ON cd.seller_id = oi.seller_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id GROUP BY cd.seller_id HAVING COUNT(DISTINCT c.customer_state) > 10",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 18,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 30.71,
+      "llm_calls": 5,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "sellers",
+          "sold",
+          "items",
+          "customers",
+          "different states"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_state",
+            "order_items.order_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of sellers who have sold items to customers in more than 10 different states. This information can be found in the sellers and orders tables, which join on the seller_id column.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT seller_id, COUNT(DISTINCT customer_state) AS num_states FROM orders JOIN customers ON orders.customer_id = customers.customer_id GROUP BY seller_id HAVING COUNT(DISTINCT customer_state) > 10",
+            "problem": "(psycopg2.errors.UndefinedColumn) column \"seller_id\" does not exist",
+            "reasoning": "The query joins the `orders` and `customers` tables to count the number of unique `seller_id`s that have sold items to customers in more than 10 different states. This is achieved by grouping the results by `seller_id` and counting the number of distinct `customer_state`s for each seller.",
+            "wide_schema_next": true
+          },
+          {
+            "sql": "SELECT cd.seller_id, COUNT(DISTINCT c.customer_state) AS num_states FROM closed_deals cd JOIN orders o ON cd.seller_id = o.seller_id JOIN customers c ON o.customer_id = c.customer_id GROUP BY cd.seller_id HAVING COUNT(DISTINCT c.customer_state) > 10",
+            "problem": "(psycopg2.errors.UndefinedColumn) column o.seller_id does not exist",
+            "reasoning": "The query is trying to select the seller_id column from the orders table, but the orders table does not have a seller_id column. The seller_id column is actually in the closed_deals table. To fix this, we need to join the closed_deals table with the orders table and then group by the seller_id from the closed_deals table.",
+            "wide_schema_next": true
+          },
+          {
+            "sql": "SELECT cd.seller_id, COUNT(DISTINCT c.customer_state) AS num_states FROM closed_deals cd JOIN order_items oi ON cd.seller_id = oi.seller_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id GROUP BY cd.seller_id HAVING COUNT(DISTINCT c.customer_state) > 10",
+            "problem": null,
+            "reasoning": "The query is trying to join the orders table with the closed_deals table on the seller_id column, but the orders table does not have a seller_id column. The correct column to join on is the order_items table, which has a seller_id column that links to the sellers table. The corrected query should join the orders table with the order_items table, and then join the order_items table with the sellers table.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT cd.seller_id, COUNT(DISTINCT c.customer_state) AS num_states FROM closed_deals cd JOIN order_items oi ON cd.seller_id = oi.seller_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id GROUP BY cd.seller_id HAVING COUNT(DISTINCT c.customer_state) > 10",
+            "sampling": null,
+            "rows": 18,
+            "error": null,
+            "sql_attempts": 3,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.59,
+          "values": 0.0,
+          "select": 5.44,
+          "write": 21.67,
+          "vote": 0.0
+        },
+        "schema_chars": 1373,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q32",
+      "category": "join3",
+      "question": "What is the total item price of delivered orders for each seller state?",
+      "gold_sql": "SELECT s.seller_state, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN sellers s ON s.seller_id = oi.seller_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.order_status = 'delivered'\nGROUP BY s.seller_state",
+      "sql": "SELECT sellers.seller_state, SUM(order_items.price) AS total_item_price FROM orders JOIN order_items ON orders.order_id = order_items.order_id JOIN sellers ON order_items.seller_id = sellers.seller_id WHERE orders.order_status = 'delivered' GROUP BY sellers.seller_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 22,
+      "gold_rows": 22,
+      "tables_shown": [
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 20.79,
+      "llm_calls": 4,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "total item price",
+          "delivered orders",
+          "seller state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_items.shipping_limit_date",
+            "orders.customer_id",
+            "orders.order_delivered_carrier_date",
+            "orders.order_delivered_customer_date",
+            "orders.order_estimated_delivery_date",
+            "orders.order_id",
+            "orders.order_status",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "order_items.order_id",
+            "order_items.price",
+            "order_items.seller_id",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the total item price of delivered orders for each seller state, which requires joining the orders and order_items tables to filter delivered orders, and then grouping by the seller state.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT sellers.seller_state, SUM(order_items.price) AS total_item_price FROM orders JOIN order_items ON orders.order_id = order_items.order_id WHERE orders.order_status = 'delivered' GROUP BY sellers.seller_state",
+            "problem": "(psycopg2.errors.UndefinedTable) missing FROM-clause entry for table \"sellers\"",
+            "reasoning": "The query joins the order_items and orders tables to get the total item price of delivered orders for each seller state. It groups the results by seller_state and calculates the sum of price for each group.",
+            "wide_schema_next": false
+          },
+          {
+            "sql": "SELECT sellers.seller_state, SUM(order_items.price) AS total_item_price FROM orders JOIN order_items ON orders.order_id = order_items.order_id JOIN sellers ON order_items.seller_id = sellers.seller_id WHERE orders.order_status = 'delivered' GROUP BY sellers.seller_state",
+            "problem": null,
+            "reasoning": "The query is missing the FROM-clause entry for the 'sellers' table. This is because the 'sellers' table is not explicitly included in the FROM clause. To fix this, we need to add the 'sellers' table to the FROM clause and join it with the 'order_items' table using the 'seller_id' column.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT sellers.seller_state, SUM(order_items.price) AS total_item_price FROM orders JOIN order_items ON orders.order_id = order_items.order_id JOIN sellers ON order_items.seller_id = sellers.seller_id WHERE orders.order_status = 'delivered' GROUP BY sellers.seller_state",
+            "sampling": null,
+            "rows": 22,
+            "error": null,
+            "sql_attempts": 2,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.37,
+          "values": 0.0,
+          "select": 5.64,
+          "write": 11.77,
+          "vote": 0.0
+        },
+        "schema_chars": 1322,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q36",
+      "category": "join3",
+      "question": "How many 1-star reviews did customers in each state give?",
+      "gold_sql": "SELECT c.customer_state, COUNT(*) AS one_star_reviews\nFROM order_reviews r\nJOIN orders o ON o.order_id = r.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE r.review_score = 1\nGROUP BY c.customer_state",
+      "sql": "SELECT customers.customer_state, COUNT(*) AS num_1_star_reviews FROM order_reviews INNER JOIN customers ON order_reviews.order_id = (SELECT order_id FROM orders WHERE orders.customer_id = customers.customer_id) WHERE review_score = 1 GROUP BY customers.customer_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 27,
+      "gold_rows": 27,
+      "tables_shown": [
+        "customers",
+        "order_reviews",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "order_reviews",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 16.5,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "1-star reviews",
+          "customers",
+          "state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_comment_message",
+            "order_reviews.review_comment_title",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "order_reviews",
+            "orders"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_state",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to join the orders, order_reviews, and customers tables to get the 1-star reviews and the customer's state. We also need to filter the reviews by their score being 1.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT customers.customer_state, COUNT(*) AS num_1_star_reviews FROM order_reviews INNER JOIN customers ON order_reviews.order_id = (SELECT order_id FROM orders WHERE orders.customer_id = customers.customer_id) WHERE review_score = 1 GROUP BY customers.customer_state",
+            "problem": null,
+            "reasoning": "The query joins the `order_reviews` and `customers` tables to count the number of 1-star reviews given by customers in each state. It filters the reviews to only include those with a score of 1.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT customers.customer_state, COUNT(*) AS num_1_star_reviews FROM order_reviews INNER JOIN customers ON order_reviews.order_id = (SELECT order_id FROM orders WHERE orders.customer_id = customers.customer_id) WHERE review_score = 1 GROUP BY customers.customer_state",
+            "sampling": null,
+            "rows": 27,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.27,
+          "values": 0.0,
+          "select": 5.98,
+          "write": 7.25,
+          "vote": 0.0
+        },
+        "schema_chars": 1381,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q38",
+      "category": "join3",
+      "question": "How many order items were sold to customers in each state by sellers who came from paid search leads?",
+      "gold_sql": "SELECT c.customer_state, COUNT(*) AS items\nFROM marketing_qualified_leads m\nJOIN closed_deals d ON d.mql_id = m.mql_id\nJOIN order_items oi ON oi.seller_id = d.seller_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE m.origin = 'paid_search'\nGROUP BY c.customer_state",
+      "sql": "SELECT customers.customer_state, COUNT(*) AS order_items_sold FROM order_items JOIN closed_deals ON order_items.seller_id = closed_deals.seller_id JOIN orders ON order_items.order_id = orders.order_id JOIN customers ON orders.customer_id = customers.customer_id JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id WHERE marketing_qualified_leads.origin = 'paid_search' GROUP BY customers.customer_state",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 24,
+      "gold_rows": 24,
+      "tables_shown": [
+        "closed_deals",
+        "customers",
+        "marketing_qualified_leads",
+        "order_items",
+        "orders",
+        "sellers"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "customers",
+        "marketing_qualified_leads",
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 29.37,
+      "llm_calls": 4,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "order items",
+          "sold",
+          "customers",
+          "state",
+          "sellers",
+          "paid search leads"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "marketing_qualified_leads",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.has_company",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "marketing_qualified_leads.landing_page_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "marketing_qualified_leads",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_id",
+            "customers.customer_state",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of order items sold to customers in each state by sellers who came from paid search leads. This requires joining the order_items, orders, customers, and sellers tables, and filtering by the origin column in the marketing_qualified_leads table.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT customers.customer_state, COUNT(*) AS order_items_sold FROM order_items JOIN orders ON order_items.order_id = orders.order_id JOIN customers ON orders.customer_id = customers.customer_id JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id JOIN closed_deals ON order_items.seller_id = closed_deals.seller_id WHERE marketing_qualified_leads.origin = 'paid_search' GROUP BY customers.customer_state",
+            "problem": "(psycopg2.errors.UndefinedTable) missing FROM-clause entry for table \"closed_deals\"",
+            "reasoning": "The query joins the order_items table with the customers table on the customer_id column, and then groups the results by the customer_state column. This allows us to count the number of order items sold to customers in each state by sellers who came from paid search leads.",
+            "wide_schema_next": false
+          },
+          {
+            "sql": "SELECT customers.customer_state, COUNT(*) AS order_items_sold FROM order_items JOIN closed_deals ON order_items.seller_id = closed_deals.seller_id JOIN orders ON order_items.order_id = orders.order_id JOIN customers ON orders.customer_id = customers.customer_id JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id WHERE marketing_qualified_leads.origin = 'paid_search' GROUP BY customers.customer_state",
+            "problem": null,
+            "reasoning": "The query is trying to join the 'closed_deals' table with the 'order_items' table, but it's not specified in the FROM clause. The correct way to do this is to include 'closed_deals' in the FROM clause and then join it with 'order_items' and other tables.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT customers.customer_state, COUNT(*) AS order_items_sold FROM order_items JOIN closed_deals ON order_items.seller_id = closed_deals.seller_id JOIN orders ON order_items.order_id = orders.order_id JOIN customers ON orders.customer_id = customers.customer_id JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id WHERE marketing_qualified_leads.origin = 'paid_search' GROUP BY customers.customer_state",
+            "sampling": null,
+            "rows": 24,
+            "error": null,
+            "sql_attempts": 2,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.94,
+          "values": 0.0,
+          "select": 9.6,
+          "write": 15.82,
+          "vote": 0.0
+        },
+        "schema_chars": 2539,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q39",
+      "category": "date",
+      "question": "How many orders were placed in each year?",
+      "gold_sql": "SELECT EXTRACT(YEAR FROM order_purchase_timestamp) AS year, COUNT(*) AS orders\nFROM orders\nGROUP BY 1",
+      "sql": "SELECT EXTRACT(YEAR FROM orders.order_purchase_timestamp) AS year, COUNT(*) AS orders_count FROM orders GROUP BY EXTRACT(YEAR FROM orders.order_purchase_timestamp)",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 3,
+      "gold_rows": 3,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 11.68,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "placed",
+          "year"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "marketing_qualified_leads",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.won_date",
+            "customers.customer_id",
+            "customers.customer_state",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.mql_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "orders.order_status",
+            "products.product_category_name",
+            "products.product_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders"
+          ],
+          "columns": [
+            "orders.order_purchase_timestamp"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to count the number of orders placed in each year. We can use the orders table to get the order_purchase_timestamp, which contains the date of the order, and then use the EXTRACT function to get the year.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT EXTRACT(YEAR FROM orders.order_purchase_timestamp) AS year, COUNT(*) AS orders_count FROM orders GROUP BY EXTRACT(YEAR FROM orders.order_purchase_timestamp)",
+            "problem": null,
+            "reasoning": "The query extracts the year from the order_purchase_timestamp and groups the orders by this year. This gives the count of orders for each year.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT EXTRACT(YEAR FROM orders.order_purchase_timestamp) AS year, COUNT(*) AS orders_count FROM orders GROUP BY EXTRACT(YEAR FROM orders.order_purchase_timestamp)",
+            "sampling": null,
+            "rows": 3,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.03,
+          "values": 0.0,
+          "select": 5.22,
+          "write": 3.42,
+          "vote": 0.0
+        },
+        "schema_chars": 174,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q41",
+      "category": "date",
+      "question": "How many orders reached the customer on a later day than the estimated delivery date?",
+      "gold_sql": "SELECT COUNT(*) AS late_orders\nFROM orders\nWHERE order_delivered_customer_date::date > order_estimated_delivery_date::date",
+      "sql": "SELECT COUNT(*) FROM orders o1 JOIN orders o2 ON o1.order_id = o2.order_id AND o1.order_delivered_customer_date::date > o2.order_estimated_delivery_date::date",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 13.6,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "reached",
+          "customer",
+          "later",
+          "estimated delivery date"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "marketing_qualified_leads",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.won_date",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_unique_id",
+            "marketing_qualified_leads.landing_page_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_items.shipping_limit_date",
+            "order_reviews.order_id",
+            "order_reviews.review_answer_timestamp",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_delivered_carrier_date",
+            "orders.order_delivered_customer_date",
+            "orders.order_estimated_delivery_date",
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "orders.order_status",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders"
+          ],
+          "columns": [
+            "orders.order_delivered_customer_date",
+            "orders.order_estimated_delivery_date",
+            "orders.order_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of orders that reached the customer on a later day than the estimated delivery date. This information is stored in the orders table, specifically in the order_delivered_customer_date and order_estimated_delivery_date columns.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders o1 JOIN orders o2 ON o1.order_id = o2.order_id AND o1.order_delivered_customer_date::date > o2.order_estimated_delivery_date::date",
+            "problem": null,
+            "reasoning": "The query joins the orders table with itself to compare the order_delivered_customer_date with the order_estimated_delivery_date. It filters the results to only include orders where the delivery date is later than the estimated delivery date.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders o1 JOIN orders o2 ON o1.order_id = o2.order_id AND o1.order_delivered_customer_date::date > o2.order_estimated_delivery_date::date",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.62,
+          "values": 0.0,
+          "select": 5.24,
+          "write": 4.74,
+          "vote": 0.0
+        },
+        "schema_chars": 524,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q42",
+      "category": "date",
+      "question": "For delivered orders, what is the average number of calendar days between the purchase date and the date the customer received the order?",
+      "gold_sql": "SELECT AVG(order_delivered_customer_date::date - order_purchase_timestamp::date) AS avg_days\nFROM orders\nWHERE order_status = 'delivered'",
+      "sql": "SELECT AVG(EXTRACT(DAY FROM (orders.order_delivered_customer_date - orders.order_purchase_timestamp))) AS avg_days FROM orders JOIN order_reviews ON orders.order_id = order_reviews.order_id WHERE orders.order_status = 'delivered'",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "order_reviews",
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 23.48,
+      "llm_calls": 4,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "average",
+          "number of calendar days",
+          "purchase date",
+          "date the customer received the order"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.average_stock",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.won_date",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_items.shipping_limit_date",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_delivered_carrier_date",
+            "orders.order_delivered_customer_date",
+            "orders.order_estimated_delivery_date",
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "order_reviews",
+            "orders"
+          ],
+          "columns": [
+            "order_reviews.order_id",
+            "orders.order_id",
+            "orders.order_purchase_timestamp"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to find the average number of calendar days between the purchase date and the date the customer received the order, for delivered orders. This requires joining the orders and order_reviews tables to get the purchase date and delivery date, and then calculating the difference between these two dates.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT AVG(EXTRACT(DAY FROM (order_reviews.order_purchase_timestamp - orders.order_purchase_timestamp))) AS avg_days FROM orders JOIN order_reviews ON orders.order_id = order_reviews.order_id WHERE orders.order_status = 'delivered'",
+            "problem": "(psycopg2.errors.UndefinedColumn) column order_reviews.order_purchase_timestamp does not exist",
+            "reasoning": "The query calculates the difference between the order purchase timestamp and the order review timestamp for delivered orders, then takes the average of these differences to get the average number of calendar days between the purchase date and the date the customer received the order.",
+            "wide_schema_next": true
+          },
+          {
+            "sql": "SELECT AVG(EXTRACT(DAY FROM (orders.order_delivered_customer_date - orders.order_purchase_timestamp))) AS avg_days FROM orders JOIN order_reviews ON orders.order_id = order_reviews.order_id WHERE orders.order_status = 'delivered'",
+            "problem": null,
+            "reasoning": "The query is trying to access the `order_purchase_timestamp` column from the `order_reviews` table, but this column does not exist in the `order_reviews` table. The correct column is actually `orders.order_purchase_timestamp`, which is the purchase date of the order. The query should join the `order_reviews` table with the `orders` table to access this column.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT AVG(EXTRACT(DAY FROM (orders.order_delivered_customer_date - orders.order_purchase_timestamp))) AS avg_days FROM orders JOIN order_reviews ON orders.order_id = order_reviews.order_id WHERE orders.order_status = 'delivered'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 2,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 4.27,
+          "values": 0.0,
+          "select": 6.91,
+          "write": 12.3,
+          "vote": 0.0
+        },
+        "schema_chars": 551,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q44",
+      "category": "date",
+      "question": "How many leads made their first contact in each month of 2018? Give the month number and the number of leads.",
+      "gold_sql": "SELECT EXTRACT(MONTH FROM first_contact_date) AS month, COUNT(*) AS leads\nFROM marketing_qualified_leads\nWHERE first_contact_date >= '2018-01-01'\n  AND first_contact_date < '2019-01-01'\nGROUP BY 1",
+      "sql": "SELECT EXTRACT(MONTH FROM date_trunc('month', marketing_qualified_leads.first_contact_date)) AS month, COUNT(*) AS num_leads FROM marketing_qualified_leads WHERE EXTRACT(YEAR FROM date_trunc('month', marketing_qualified_leads.first_contact_date)) = 2018 GROUP BY month",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 5,
+      "gold_rows": 5,
+      "tables_shown": [
+        "closed_deals",
+        "marketing_qualified_leads"
+      ],
+      "gold_tables": [
+        "marketing_qualified_leads"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 17.87,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "leads",
+          "first contact",
+          "each month",
+          "2018",
+          "month number"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "marketing_qualified_leads",
+            "order_items",
+            "orders",
+            "payments",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.has_company",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.sdr_id",
+            "closed_deals.seller_id",
+            "closed_deals.won_date",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.landing_page_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_items.shipping_limit_date",
+            "orders.customer_id",
+            "orders.order_delivered_carrier_date",
+            "orders.order_delivered_customer_date",
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals",
+            "marketing_qualified_leads"
+          ],
+          "columns": [
+            "closed_deals.mql_id",
+            "closed_deals.won_date",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.mql_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of leads that made their first contact in each month of 2018. This information is stored in the marketing_qualified_leads table, which needs to be joined with the closed_deals table to filter by the year 2018.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT EXTRACT(MONTH FROM date_trunc('month', marketing_qualified_leads.first_contact_date)) AS month, COUNT(*) AS num_leads FROM marketing_qualified_leads WHERE EXTRACT(YEAR FROM date_trunc('month', marketing_qualified_leads.first_contact_date)) = 2018 GROUP BY month",
+            "problem": null,
+            "reasoning": "The query joins the marketing_qualified_leads table to itself using a date_trunc function to group the first_contact_date by month, and then counts the number of leads for each month. This gives the desired result of how many leads made their first contact in each month of 2018.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT EXTRACT(MONTH FROM date_trunc('month', marketing_qualified_leads.first_contact_date)) AS month, COUNT(*) AS num_leads FROM marketing_qualified_leads WHERE EXTRACT(YEAR FROM date_trunc('month', marketing_qualified_leads.first_contact_date)) = 2018 GROUP BY month",
+            "sampling": null,
+            "rows": 5,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 4.12,
+          "values": 0.0,
+          "select": 7.34,
+          "write": 6.41,
+          "vote": 0.0
+        },
+        "schema_chars": 710,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q48",
+      "category": "date",
+      "question": "On average, how many calendar days passed between a lead's first contact and the day its deal was won?",
+      "gold_sql": "SELECT AVG(d.won_date::date - m.first_contact_date) AS avg_days\nFROM closed_deals d\nJOIN marketing_qualified_leads m ON m.mql_id = d.mql_id",
+      "sql": "SELECT AVG(EXTRACT(DAY FROM (won_date - first_contact_date))) AS avg_days FROM closed_deals INNER JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals",
+        "marketing_qualified_leads"
+      ],
+      "gold_tables": [
+        "closed_deals",
+        "marketing_qualified_leads"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 13.71,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "calendar days",
+          "passed",
+          "lead's first contact",
+          "deal was won"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "marketing_qualified_leads",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.has_company",
+            "closed_deals.mql_id",
+            "closed_deals.sdr_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.landing_page_id",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_approved_at",
+            "orders.order_delivered_carrier_date",
+            "orders.order_delivered_customer_date",
+            "orders.order_estimated_delivery_date",
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals",
+            "marketing_qualified_leads"
+          ],
+          "columns": [
+            "closed_deals.mql_id",
+            "closed_deals.won_date",
+            "marketing_qualified_leads.first_contact_date",
+            "marketing_qualified_leads.mql_id"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to find the average time difference between the first contact date and the won date. We can use the closed_deals and marketing_qualified_leads tables to get this information.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT AVG(EXTRACT(DAY FROM (won_date - first_contact_date))) AS avg_days FROM closed_deals INNER JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id",
+            "problem": null,
+            "reasoning": "The query calculates the average number of calendar days between a lead's first contact and the day its deal was won by subtracting the first contact date from the won date and then taking the average of the resulting interval values.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT AVG(EXTRACT(DAY FROM (won_date - first_contact_date))) AS avg_days FROM closed_deals INNER JOIN marketing_qualified_leads ON closed_deals.mql_id = marketing_qualified_leads.mql_id",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.77,
+          "values": 0.0,
+          "select": 5.26,
+          "write": 4.68,
+          "vote": 0.0
+        },
+        "schema_chars": 710,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q50",
+      "category": "ranking",
+      "question": "What are the top 5 product categories by total item price? Use the English category names.",
+      "gold_sql": "SELECT t.product_category_name_english, SUM(oi.price) AS total_item_price\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN category_translation t ON t.product_category_name = p.product_category_name\nGROUP BY t.product_category_name_english\nORDER BY total_item_price DESC\nLIMIT 5",
+      "sql": "SELECT c.product_category_name, SUM(o.price) AS total_price FROM order_items o JOIN products p ON o.product_id = p.product_id JOIN category_translation c ON p.product_category_name = c.product_category_name GROUP BY c.product_category_name ORDER BY total_price DESC LIMIT 5",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 5,
+      "gold_rows": 5,
+      "tables_shown": [
+        "category_translation",
+        "order_items",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "order_items",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 14.82,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "top 5",
+          "product categories",
+          "total item price"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "category_translation",
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_answer_timestamp",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_category_name",
+            "products.product_id",
+            "products.product_length_cm",
+            "products.product_photos_qty",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "category_translation",
+            "order_items",
+            "products"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "order_items.order_id",
+            "order_items.price",
+            "order_items.product_id",
+            "products.product_category_name",
+            "products.product_id"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to join the order_items table with the products table to get the product category names in English, and then group and sum the item prices by product category.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT c.product_category_name, SUM(o.price) AS total_price FROM order_items o JOIN products p ON o.product_id = p.product_id JOIN category_translation c ON p.product_category_name = c.product_category_name GROUP BY c.product_category_name ORDER BY total_price DESC LIMIT 5",
+            "problem": null,
+            "reasoning": "This query joins the order_items and products tables to get the total price for each product category, then joins the category_translation table to translate the Portuguese category names to English. The query then sorts the results by total price and returns the top 5 categories.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT c.product_category_name, SUM(o.price) AS total_price FROM order_items o JOIN products p ON o.product_id = p.product_id JOIN category_translation c ON p.product_category_name = c.product_category_name GROUP BY c.product_category_name ORDER BY total_price DESC LIMIT 5",
+            "sampling": null,
+            "rows": 5,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.52,
+          "values": 0.0,
+          "select": 5.44,
+          "write": 5.86,
+          "vote": 0.0
+        },
+        "schema_chars": 1220,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q52",
+      "category": "ranking",
+      "question": "In which month of 2018 was the total payment value of the orders placed highest? Give the month number and the total.",
+      "gold_sql": "SELECT EXTRACT(MONTH FROM o.order_purchase_timestamp) AS month,\n       SUM(p.payment_value) AS total_payment_value\nFROM payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_purchase_timestamp >= '2018-01-01'\n  AND o.order_purchase_timestamp < '2019-01-01'\nGROUP BY 1\nORDER BY total_payment_value DESC\nLIMIT 1",
+      "sql": "SELECT EXTRACT(MONTH FROM orders.order_purchase_timestamp) AS month, SUM(payments.payment_value) AS total FROM orders JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM orders.order_purchase_timestamp) = 2018 GROUP BY EXTRACT(MONTH FROM orders.order_purchase_timestamp) ORDER BY total DESC LIMIT 1",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "orders",
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 14.94,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "total payment value",
+          "orders",
+          "placed",
+          "highest",
+          "month number",
+          "month"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.mql_id",
+            "closed_deals.sdr_id",
+            "closed_deals.seller_id",
+            "customers.customer_id",
+            "customers.customer_state",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_delivered_carrier_date",
+            "orders.order_delivered_customer_date",
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "orders.order_status",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "payments.payment_type",
+            "payments.payment_value",
+            "products.product_category_name",
+            "products.product_height_cm",
+            "products.product_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders",
+            "payments"
+          ],
+          "columns": [
+            "orders.order_id",
+            "orders.order_purchase_timestamp",
+            "payments.order_id",
+            "payments.payment_value"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to find the total payment value of orders placed in each month of 2018 and determine the month with the highest total. We can use the orders and payments tables to achieve this.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT EXTRACT(MONTH FROM orders.order_purchase_timestamp) AS month, SUM(payments.payment_value) AS total FROM orders JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM orders.order_purchase_timestamp) = 2018 GROUP BY EXTRACT(MONTH FROM orders.order_purchase_timestamp) ORDER BY total DESC LIMIT 1",
+            "problem": null,
+            "reasoning": "The query groups orders by month and calculates the total payment value for each month. It then selects the month with the highest total payment value.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT EXTRACT(MONTH FROM orders.order_purchase_timestamp) AS month, SUM(payments.payment_value) AS total FROM orders JOIN payments ON orders.order_id = payments.order_id WHERE EXTRACT(YEAR FROM orders.order_purchase_timestamp) = 2018 GROUP BY EXTRACT(MONTH FROM orders.order_purchase_timestamp) ORDER BY total DESC LIMIT 1",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.91,
+          "values": 0.0,
+          "select": 5.42,
+          "write": 5.6,
+          "vote": 0.0
+        },
+        "schema_chars": 606,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q54",
+      "category": "ranking",
+      "question": "Which payment type has the highest average payment value?",
+      "gold_sql": "SELECT payment_type, AVG(payment_value) AS avg_payment_value\nFROM payments\nGROUP BY payment_type\nORDER BY avg_payment_value DESC\nLIMIT 1",
+      "sql": "SELECT payment_type, AVG(payment_value) AS avg_payment_value FROM payments GROUP BY payment_type ORDER BY avg_payment_value DESC LIMIT 1",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 11.8,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "payment type",
+          "highest",
+          "average payment value"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.average_stock",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.mql_id",
+            "closed_deals.sdr_id",
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "payments.payment_type",
+            "payments.payment_value",
+            "products.product_height_cm",
+            "products.product_id",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders",
+            "payments"
+          ],
+          "columns": [
+            "orders.order_id",
+            "payments.order_id",
+            "payments.payment_type",
+            "payments.payment_value"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to find the payment type with the highest average payment value. We can do this by joining the payments table with the orders table to get the order ID, and then grouping by payment type and calculating the average payment value.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT payment_type, AVG(payment_value) AS avg_payment_value FROM payments GROUP BY payment_type ORDER BY avg_payment_value DESC LIMIT 1",
+            "problem": null,
+            "reasoning": "The query groups payments by type, calculates the average payment value for each type, and then selects the type with the highest average payment value.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT payment_type, AVG(payment_value) AS avg_payment_value FROM payments GROUP BY payment_type ORDER BY avg_payment_value DESC LIMIT 1",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.19,
+          "values": 0.0,
+          "select": 5.39,
+          "write": 3.22,
+          "vote": 0.0
+        },
+        "schema_chars": 626,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q55",
+      "category": "ranking",
+      "question": "Which 5 business segments have the most closed deals?",
+      "gold_sql": "SELECT business_segment, COUNT(*) AS deals\nFROM closed_deals\nGROUP BY business_segment\nORDER BY deals DESC\nLIMIT 5",
+      "sql": "SELECT business_segment, COUNT(*) AS deal_count FROM closed_deals GROUP BY business_segment ORDER BY deal_count DESC LIMIT 5",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 5,
+      "gold_rows": 5,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 11.94,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "business segments",
+          "most",
+          "closed deals"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.business_type",
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.has_company",
+            "closed_deals.has_gtin",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.won_date"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the 5 business segments with the most closed deals, which requires joining the `closed_deals` table with itself to count the deals for each segment, and then sorting and limiting the results.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT business_segment, COUNT(*) AS deal_count FROM closed_deals GROUP BY business_segment ORDER BY deal_count DESC LIMIT 5",
+            "problem": null,
+            "reasoning": "The query groups the closed deals by business segment and then sorts the results by the count of deals in descending order. The top 5 results are then returned.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT business_segment, COUNT(*) AS deal_count FROM closed_deals GROUP BY business_segment ORDER BY deal_count DESC LIMIT 5",
+            "sampling": null,
+            "rows": 5,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.27,
+          "values": 0.0,
+          "select": 5.34,
+          "write": 3.33,
+          "vote": 0.0
+        },
+        "schema_chars": 600,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q58",
+      "category": "value",
+      "question": "How many orders were cancelled?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM orders\nWHERE order_status = 'canceled'",
+      "sql": "SELECT COUNT(*) FROM orders WHERE order_status = 'canceled'",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders"
+      ],
+      "gold_tables": [
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 8.88,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "cancelled"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "customers.customer_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_approved_at",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders"
+          ],
+          "columns": [
+            "orders.order_id",
+            "orders.order_status"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of orders that were cancelled, which is stored in the orders table. The query needs to filter orders with a status of 'canceled'.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders WHERE order_status = 'canceled'",
+            "problem": null,
+            "reasoning": "The query counts the number of orders with a status of 'canceled' in the orders table.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders WHERE order_status = 'canceled'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 2.83,
+          "values": 0.0,
+          "select": 3.94,
+          "write": 2.11,
+          "vote": 0.0
+        },
+        "schema_chars": 368,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q60",
+      "category": "value",
+      "question": "How many sellers are based in Rio de Janeiro state?",
+      "gold_sql": "SELECT COUNT(*) AS sellers\nFROM sellers\nWHERE seller_state = 'RJ'",
+      "sql": "SELECT COUNT(*) FROM sellers AS s1 WHERE s1.seller_state = 'RJ'",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "sellers"
+      ],
+      "gold_tables": [
+        "sellers"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 11.86,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "sellers",
+          "based",
+          "Rio de Janeiro state"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "marketing_qualified_leads",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.has_company",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "marketing_qualified_leads.mql_id",
+            "marketing_qualified_leads.origin",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_comment_title",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_city",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "sellers"
+          ],
+          "columns": [
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of sellers based in Rio de Janeiro state, which is stored in the `sellers` table. The `sellers` table has a column `seller_state` that matches the state code, which is needed to filter the results.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM sellers AS s1 WHERE s1.seller_state = 'RJ'",
+            "problem": null,
+            "reasoning": "The query joins the sellers table to itself to filter sellers based in Rio de Janeiro state, and then counts the number of rows to get the total number of sellers.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM sellers AS s1 WHERE s1.seller_state = 'RJ'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.43,
+          "values": 0.0,
+          "select": 5.37,
+          "write": 3.05,
+          "vote": 0.0
+        },
+        "schema_chars": 430,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q64",
+      "category": "value",
+      "question": "How many closed deals are in the home decor segment?",
+      "gold_sql": "SELECT COUNT(*) AS deals\nFROM closed_deals\nWHERE business_segment = 'home_decor'",
+      "sql": "SELECT COUNT(*) FROM closed_deals WHERE business_segment = 'home_decor'",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 11.15,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "closed deals",
+          "home decor"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.has_company",
+            "closed_deals.has_gtin",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_answer_timestamp",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of closed deals in the home decor segment, which is stored in the closed_deals table. The query needs to filter by the business_segment column to get the desired result.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM closed_deals WHERE business_segment = 'home_decor'",
+            "problem": null,
+            "reasoning": "The query joins the closed_deals table to itself to filter on the business_segment column and count the number of deals in the home decor segment.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM closed_deals WHERE business_segment = 'home_decor'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.04,
+          "values": 0.0,
+          "select": 5.46,
+          "write": 2.65,
+          "vote": 0.0
+        },
+        "schema_chars": 702,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q66",
+      "category": "value",
+      "question": "How many different orders were paid at least partly by debit card?",
+      "gold_sql": "SELECT COUNT(DISTINCT order_id) AS orders\nFROM payments\nWHERE payment_type = 'debit_card'",
+      "sql": "SELECT COUNT(DISTINCT o.order_id) FROM orders o JOIN payments p ON o.order_id = p.order_id WHERE p.payment_type = 'debit_card'",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.09,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "paid",
+          "debit card"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.has_gtin",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "customers.customer_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "payments.payment_type",
+            "payments.payment_value",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders",
+            "payments"
+          ],
+          "columns": [
+            "orders.order_id",
+            "payments.order_id",
+            "payments.payment_type"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of different orders that were paid at least partly by debit card. This information is stored in the payments table, which joins to the orders table.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(DISTINCT o.order_id) FROM orders o JOIN payments p ON o.order_id = p.order_id WHERE p.payment_type = 'debit_card'",
+            "problem": null,
+            "reasoning": "The query counts the number of distinct orders where at least one payment was made using the debit card payment method. This is achieved by joining the orders table with the payments table and filtering the results to only include orders with at least one debit card payment.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(DISTINCT o.order_id) FROM orders o JOIN payments p ON o.order_id = p.order_id WHERE p.payment_type = 'debit_card'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.15,
+          "values": 0.0,
+          "select": 4.34,
+          "write": 4.6,
+          "vote": 0.0
+        },
+        "schema_chars": 550,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q67",
+      "category": "value",
+      "question": "How many orders were placed by customers in Minas Gerais?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.customer_state = 'MG'",
+      "sql": "SELECT COUNT(*) FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE customers.customer_state = 'MG'",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.44,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "placed",
+          "customers",
+          "Minas Gerais"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "geolocation",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_comment_message",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "products.product_category_name",
+            "products.product_id",
+            "sellers.seller_id",
+            "sellers.seller_state",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "orders"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_state",
+            "orders.customer_id",
+            "orders.order_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of orders placed by customers in Minas Gerais, which requires joining the orders table with the customers table and filtering by the customer's state.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE customers.customer_state = 'MG'",
+            "problem": null,
+            "reasoning": "The query joins the `orders` table with the `customers` table on the `customer_id` column, and then filters the results to only include orders from customers in Minas Gerais, as identified by the `customer_state` column. The query then counts the number of orders that meet this criteria.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders JOIN customers ON orders.customer_id = customers.customer_id WHERE customers.customer_state = 'MG'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.4,
+          "values": 0.0,
+          "select": 4.33,
+          "write": 4.71,
+          "vote": 0.0
+        },
+        "schema_chars": 754,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q68",
+      "category": "value",
+      "question": "How many closed deals were with online medium businesses?",
+      "gold_sql": "SELECT COUNT(*) AS deals\nFROM closed_deals\nWHERE lead_type = 'online_medium'",
+      "sql": "SELECT COUNT(*) FROM closed_deals WHERE lead_type = 'online_medium'",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "closed_deals"
+      ],
+      "gold_tables": [
+        "closed_deals"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 10.58,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "closed deals",
+          "online medium businesses"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals"
+          ],
+          "columns": [
+            "closed_deals.business_segment",
+            "closed_deals.business_type",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.has_company",
+            "closed_deals.has_gtin",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.lead_type",
+            "closed_deals.mql_id",
+            "closed_deals.sr_id",
+            "closed_deals.won_date"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "closed_deals"
+          ],
+          "columns": [
+            "closed_deals.lead_type",
+            "closed_deals.mql_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of closed deals with online medium businesses, which is stored in the 'lead_type' column of the 'closed_deals' table. We only need this table to answer the question.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM closed_deals WHERE lead_type = 'online_medium'",
+            "problem": null,
+            "reasoning": "The query counts the number of closed deals where the lead type is 'online_medium'. This is achieved by joining the 'closed_deals' table with itself, using the 'lead_type' column to filter the results.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM closed_deals WHERE lead_type = 'online_medium'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.06,
+          "values": 0.0,
+          "select": 4.23,
+          "write": 3.29,
+          "vote": 0.0
+        },
+        "schema_chars": 414,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q69",
+      "category": "value",
+      "question": "How many products are in the computers accessories category?",
+      "gold_sql": "SELECT COUNT(*) AS products\nFROM products\nWHERE product_category_name = 'informatica_acessorios'",
+      "sql": "SELECT COUNT(*) FROM products JOIN category_translation ON products.product_category_name = category_translation.product_category_name WHERE category_translation.product_category_name_english = 'health_beauty'",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_value",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "category_translation",
+        "products"
+      ],
+      "gold_tables": [
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.39,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "products",
+          "computers accessories",
+          "category"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "category_translation",
+            "closed_deals",
+            "order_items",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "products.product_category_name",
+            "products.product_id",
+            "products.product_length_cm",
+            "products.product_photos_qty",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "category_translation",
+            "products"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "products.product_category_name"
+          ],
+          "hints": [],
+          "reasoning": "To answer the question, we need to join the products table with the category_translation table to get the English name of the product category. We also need to filter the products by their category.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM products JOIN category_translation ON products.product_category_name = category_translation.product_category_name WHERE category_translation.product_category_name_english = 'health_beauty'",
+            "problem": null,
+            "reasoning": "The query joins the products table with the category_translation table to translate the Portuguese category name to English. It then filters the results to only include products in the 'health_beauty' category, which is the English translation of the 'beleza_saude' category.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM products JOIN category_translation ON products.product_category_name = category_translation.product_category_name WHERE category_translation.product_category_name_english = 'health_beauty'",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.18,
+          "values": 0.0,
+          "select": 4.54,
+          "write": 4.67,
+          "vote": 0.0
+        },
+        "schema_chars": 803,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q71",
+      "category": "tricky",
+      "question": "How many different people placed more than one order?",
+      "gold_sql": "SELECT COUNT(*) AS people\nFROM (\n    SELECT c.customer_unique_id\n    FROM customers c\n    JOIN orders o ON o.customer_id = c.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(*) > 1\n) AS repeat_people",
+      "sql": "SELECT COUNT(DISTINCT customers.customer_unique_id) AS count FROM customers JOIN orders ON customers.customer_id = orders.customer_id GROUP BY customers.customer_unique_id HAVING COUNT(orders.order_id) > 1",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 1000,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "orders"
+      ],
+      "gold_tables": [
+        "customers",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 13.28,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "different people",
+          "placed",
+          "more than one order"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.sdr_id",
+            "closed_deals.seller_id",
+            "closed_deals.sr_id",
+            "customers.customer_id",
+            "customers.customer_state",
+            "customers.customer_unique_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_creation_date",
+            "order_reviews.review_id",
+            "order_reviews.review_score",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "payments.order_id",
+            "payments.payment_sequential",
+            "products.product_category_name",
+            "products.product_id",
+            "sellers.seller_id",
+            "sellers.seller_state"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "orders"
+          ],
+          "columns": [
+            "customers.customer_id",
+            "customers.customer_unique_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of different people who placed more than one order. This information is stored in the orders and customers tables, which join on the customer_id column.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(DISTINCT customers.customer_unique_id) AS count FROM customers JOIN orders ON customers.customer_id = orders.customer_id GROUP BY customers.customer_unique_id HAVING COUNT(orders.order_id) > 1",
+            "problem": null,
+            "reasoning": "The query counts the number of unique customers who have placed more than one order by joining the customers table with the orders table and grouping by the customer_unique_id. It then filters the results to only include customers who have more than one order.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(DISTINCT customers.customer_unique_id) AS count FROM customers JOIN orders ON customers.customer_id = orders.customer_id GROUP BY customers.customer_unique_id HAVING COUNT(orders.order_id) > 1",
+            "sampling": null,
+            "rows": 1000,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.25,
+          "values": 0.0,
+          "select": 4.9,
+          "write": 5.13,
+          "vote": 0.0
+        },
+        "schema_chars": 929,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q73",
+      "category": "tricky",
+      "question": "How many orders have no items?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM orders o\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.order_id)",
+      "sql": "SELECT COUNT(*) FROM orders WHERE NOT EXISTS (SELECT 1 FROM order_items WHERE order_items.order_id = orders.order_id)",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "order_items",
+        "orders"
+      ],
+      "gold_tables": [
+        "order_items",
+        "orders"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.58,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "no items"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.has_gtin",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_id",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "order_items",
+            "orders"
+          ],
+          "columns": [
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "orders.order_id"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of orders with no items, which means we need to count the orders that have no order items. We can do this by joining the orders table with the order_items table and filtering out the orders that have at least one item.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders WHERE NOT EXISTS (SELECT 1 FROM order_items WHERE order_items.order_id = orders.order_id)",
+            "problem": null,
+            "reasoning": "The query counts the number of orders that have no items by joining the orders table with the order_items table and filtering out orders that have at least one item. This is done by counting the number of orders where the order_items table is empty.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM orders WHERE NOT EXISTS (SELECT 1 FROM order_items WHERE order_items.order_id = orders.order_id)",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 2.9,
+          "values": 0.0,
+          "select": 5.35,
+          "write": 4.33,
+          "vote": 0.0
+        },
+        "schema_chars": 594,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q74",
+      "category": "tricky",
+      "question": "How many products belong to a category that has no English translation?",
+      "gold_sql": "SELECT COUNT(*) AS products\nFROM products p\nWHERE p.product_category_name IS NOT NULL\n  AND NOT EXISTS (\n      SELECT 1 FROM category_translation t\n      WHERE t.product_category_name = p.product_category_name\n  )",
+      "sql": "SELECT COUNT(*) FROM products LEFT JOIN category_translation ON products.product_category_name = category_translation.product_category_name WHERE category_translation.product_category_name_english IS NULL",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "category_translation",
+        "products"
+      ],
+      "gold_tables": [
+        "category_translation",
+        "products"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 12.05,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "products",
+          "category",
+          "no English translation"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "category_translation",
+            "closed_deals",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "closed_deals.business_segment",
+            "closed_deals.declared_product_catalog_size",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_comment_message",
+            "order_reviews.review_comment_title",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "products.product_category_name",
+            "products.product_id",
+            "products.product_length_cm",
+            "products.product_photos_qty",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "category_translation",
+            "products"
+          ],
+          "columns": [
+            "category_translation.product_category_name",
+            "category_translation.product_category_name_english",
+            "products.product_category_name"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of products that belong to a category with no English translation. This information is stored in the products table, which joins with the category_translation table to get the English translation.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM products LEFT JOIN category_translation ON products.product_category_name = category_translation.product_category_name WHERE category_translation.product_category_name_english IS NULL",
+            "problem": null,
+            "reasoning": "The query joins the products table with the category_translation table to filter out products that have an English translation. The count of the resulting rows gives the number of products that belong to a category with no English translation.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM products LEFT JOIN category_translation ON products.product_category_name = category_translation.product_category_name WHERE category_translation.product_category_name_english IS NULL",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.31,
+          "values": 0.0,
+          "select": 4.86,
+          "write": 3.87,
+          "vote": 0.0
+        },
+        "schema_chars": 803,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q75",
+      "category": "tricky",
+      "question": "How many customer records have a zip code prefix that has no geolocation data?",
+      "gold_sql": "SELECT COUNT(*) AS customers\nFROM customers c\nWHERE NOT EXISTS (\n    SELECT 1 FROM geolocation g\n    WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix\n)",
+      "sql": "SELECT COUNT(*) FROM customers WHERE NOT EXISTS (SELECT 1 FROM geolocation WHERE geolocation.geolocation_zip_code_prefix = customers.customer_zip_code_prefix)",
+      "correct": true,
+      "correct_relaxed": true,
+      "label": "correct",
+      "error": null,
+      "rows": 1,
+      "gold_rows": 1,
+      "tables_shown": [
+        "customers",
+        "geolocation"
+      ],
+      "gold_tables": [
+        "customers",
+        "geolocation"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 13.7,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "customer records",
+          "zip code prefix",
+          "no geolocation data"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "customers",
+            "geolocation",
+            "order_items",
+            "orders",
+            "sellers"
+          ],
+          "columns": [
+            "customers.customer_city",
+            "customers.customer_id",
+            "customers.customer_unique_id",
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_city",
+            "geolocation.geolocation_lat",
+            "geolocation.geolocation_lng",
+            "geolocation.geolocation_state",
+            "geolocation.geolocation_zip_code_prefix",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "sellers.seller_id",
+            "sellers.seller_zip_code_prefix"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "customers",
+            "geolocation"
+          ],
+          "columns": [
+            "customers.customer_zip_code_prefix",
+            "geolocation.geolocation_lat",
+            "geolocation.geolocation_lng",
+            "geolocation.geolocation_zip_code_prefix"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of customer records with a zip code prefix that has no geolocation data. This information is stored in the geolocation table, so we need to join customers with geolocation and count the number of customers with no matching geolocation data.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) FROM customers WHERE NOT EXISTS (SELECT 1 FROM geolocation WHERE geolocation.geolocation_zip_code_prefix = customers.customer_zip_code_prefix)",
+            "problem": null,
+            "reasoning": "The query counts the number of customer records where the customer_zip_code_prefix does not have a matching geolocation_zip_code_prefix, effectively counting the number of customer records with no geolocation data.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) FROM customers WHERE NOT EXISTS (SELECT 1 FROM geolocation WHERE geolocation.geolocation_zip_code_prefix = customers.customer_zip_code_prefix)",
+            "sampling": null,
+            "rows": 1,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": true
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.51,
+          "values": 0.0,
+          "select": 5.78,
+          "write": 4.4,
+          "vote": 0.0
+        },
+        "schema_chars": 778,
+        "ablate": "no_values"
+      }
+    },
+    {
+      "id": "q79",
+      "category": "tricky",
+      "question": "How many orders had total payments of more than 1000 BRL?",
+      "gold_sql": "SELECT COUNT(*) AS orders\nFROM (\n    SELECT order_id\n    FROM payments\n    GROUP BY order_id\n    HAVING SUM(payment_value) > 1000\n) AS big_orders",
+      "sql": "SELECT COUNT(*) AS total_orders FROM orders JOIN payments ON orders.order_id = payments.order_id GROUP BY orders.order_id HAVING SUM(payments.payment_value) > 1000",
+      "correct": false,
+      "correct_relaxed": false,
+      "label": "wrong_logic",
+      "error": null,
+      "rows": 1000,
+      "gold_rows": 1,
+      "tables_shown": [
+        "orders",
+        "payments"
+      ],
+      "gold_tables": [
+        "payments"
+      ],
+      "all_gold_tables_shown": true,
+      "seconds": 13.76,
+      "llm_calls": 3,
+      "attempts": 1,
+      "trace": {
+        "keywords": [
+          "orders",
+          "total payments",
+          "more than",
+          "1000 BRL"
+        ],
+        "hints": [],
+        "free_filter": {
+          "tables": [
+            "closed_deals",
+            "customers",
+            "order_items",
+            "order_reviews",
+            "orders",
+            "payments",
+            "products",
+            "sellers"
+          ],
+          "columns": [
+            "closed_deals.declared_monthly_revenue",
+            "closed_deals.lead_behaviour_profile",
+            "closed_deals.mql_id",
+            "closed_deals.seller_id",
+            "customers.customer_id",
+            "customers.customer_unique_id",
+            "order_items.freight_value",
+            "order_items.order_id",
+            "order_items.order_item_id",
+            "order_items.price",
+            "order_items.product_id",
+            "order_items.seller_id",
+            "order_reviews.order_id",
+            "order_reviews.review_id",
+            "orders.customer_id",
+            "orders.order_id",
+            "orders.order_status",
+            "payments.order_id",
+            "payments.payment_installments",
+            "payments.payment_sequential",
+            "payments.payment_type",
+            "payments.payment_value",
+            "products.product_height_cm",
+            "products.product_id",
+            "products.product_photos_qty",
+            "sellers.seller_id"
+          ]
+        },
+        "selected": {
+          "tables": [
+            "orders",
+            "payments"
+          ],
+          "columns": [
+            "orders.order_id",
+            "payments.order_id",
+            "payments.payment_value"
+          ],
+          "hints": [],
+          "reasoning": "The question asks for the number of orders with total payments greater than 1000 BRL. This information is stored in the orders and payments tables, which are joined by the order_id column.",
+          "fallback": false
+        },
+        "attempts": [
+          {
+            "sql": "SELECT COUNT(*) AS total_orders FROM orders JOIN payments ON orders.order_id = payments.order_id GROUP BY orders.order_id HAVING SUM(payments.payment_value) > 1000",
+            "problem": null,
+            "reasoning": "The query calculates the total payment for each order by summing the payment values, then filters the results to only include orders with total payments greater than 1000 BRL. This is achieved by joining the orders and payments tables on the order_id column and grouping the results by order_id.",
+            "wide_schema_next": false
+          }
+        ],
+        "candidates": [
+          {
+            "sql": "SELECT COUNT(*) AS total_orders FROM orders JOIN payments ON orders.order_id = payments.order_id GROUP BY orders.order_id HAVING SUM(payments.payment_value) > 1000",
+            "sampling": null,
+            "rows": 1000,
+            "error": null,
+            "sql_attempts": 1,
+            "group": 0,
+            "correct": false
+          }
+        ],
+        "vote": {
+          "winner": 0,
+          "groups": [
+            [
+              0
+            ]
+          ]
+        },
+        "seconds": {
+          "keywords": 3.72,
+          "values": 0.0,
+          "select": 4.71,
+          "write": 5.32,
+          "vote": 0.0
+        },
+        "schema_chars": 480,
+        "ablate": "no_values"
+      }
+    }
+  ]
+}

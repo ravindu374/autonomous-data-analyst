@@ -240,7 +240,8 @@ def report_markdown(meta, summary, records):
     lines = [
         f"# {meta['name']}", "",
         f"Pipeline `{meta['pipeline']}`, {meta['split']} split, temperature {meta['temperature']}, "
-        f"commit {meta['commit']}, {meta['started']}.", "",
+        f"commit {meta['commit']}, {meta['started']}."
+        + (f" Ablation `{meta['ablate']}`: {meta['ablate_meaning']}." if meta.get("ablate") else ""), "",
         f"- **Execution accuracy:** {s['correct']}/{s['questions']} = {s['accuracy']}%",
         f"- **Relaxed (extra columns allowed):** {s['correct_relaxed']}/{s['questions']} = {s['accuracy_relaxed']}%",
         f"- **All needed tables shown to the model:** {s['all_gold_tables_shown']}/{s['questions']}",
@@ -308,6 +309,8 @@ def main():
     parser.add_argument("--ids", help="only these questions, e.g. q03,q05")
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--candidates", type=int, default=1, help="chess only: SQL candidates per question (Step 11)")
+    parser.add_argument("--ablate", choices=sorted(chess_pipeline.ABLATIONS),
+                        help="chess only, dev only: switch off one part (Step 12)")
     parser.add_argument("--overwrite", action="store_true", help="replace an existing result with this name")
     args = parser.parse_args()
 
@@ -337,11 +340,24 @@ def main():
         meta["chess_candidates"] = args.candidates
         if args.candidates > 1:
             meta["sample_temperature"] = chess_pipeline.SAMPLE_TEMPERATURE
-    elif args.candidates != 1:
-        raise SystemExit("--candidates is for the chess pipeline.")
+        if args.ablate:
+            if args.split == "test":
+                raise SystemExit("Ablations run on the dev split only; the test split is for the final pipeline.")
+            chess_pipeline.ABLATE = args.ablate
+            meta["ablate"] = args.ablate
+            meta["ablate_meaning"] = chess_pipeline.ABLATIONS[args.ablate]
+            if args.ablate in chess_pipeline.SHOWS_WHOLE_SCHEMA:
+                # All 70 columns come to about 3,100-3,400 tokens; Ollama's default window
+                # on this GPU is 4,096 and it cuts longer prompts silently. 8,192 is
+                # llama3's own limit, so nothing is cut.
+                getattr(chess_llm.llm, "llm", chess_llm.llm).num_ctx = 8192
+                meta["num_ctx"] = 8192
+    elif args.candidates != 1 or args.ablate:
+        raise SystemExit("--candidates and --ablate are for the chess pipeline.")
     print(f"{args.name}: {len(questions)} {args.split} questions, pipeline {args.pipeline}, "
           f"model {meta['model']}, temperature {args.temperature}"
-          + (f", {args.candidates} candidates" if args.candidates > 1 else "") + "\n")
+          + (f", {args.candidates} candidates" if args.candidates > 1 else "")
+          + (f"\nAblation {args.ablate}: {chess_pipeline.ABLATIONS[args.ablate]}" if args.ablate else "") + "\n")
 
     records, logs = [], []
     for i, q in enumerate(questions, 1):
