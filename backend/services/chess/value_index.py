@@ -46,7 +46,7 @@ import numpy as np
 from datasketch import LeanMinHash, MinHash, MinHashLSH
 from sqlalchemy import text
 
-from database.db import engine
+from database.db import engine, index_name
 from services.chess.column_index import read_columns
 
 NUM_PERM = 100
@@ -55,8 +55,9 @@ THRESHOLD = 0.01
 TOP_N = 10
 SCHEME = "affine32"  # datasketch 2.x hashing scheme; saved fingerprints must be read with the same one
 SKIP_WORDS = ["_id", " id", "url", "email", "web", "time", "phone", "date", "address", "zip"]
-INDEX_FILE = Path(__file__).resolve().parents[2] / "chess_index" / "values.pkl"
-STATS_FILE = Path(__file__).resolve().parents[2] / "eval" / "results" / "value_index_step7.json"
+# values.pkl and value_index_step7.json for olist; other databases get their own (Step 13)
+INDEX_FILE = Path(__file__).resolve().parents[2] / "chess_index" / f"{index_name('values')}.pkl"
+STATS_FILE = Path(__file__).resolve().parents[2] / "eval" / "results" / f"{index_name('value_index_step7')}.json"
 
 
 def normalize(value):

@@ -13,9 +13,9 @@ Build (or rebuild) the index from the backend folder:
 """
 from sqlalchemy import inspect
 
-from database.db import engine
+from database.db import engine, index_name
 
-COLLECTION = "columns"
+COLLECTION = index_name("columns")  # "columns" for olist (Step 13: one per database)
 
 
 def _client():

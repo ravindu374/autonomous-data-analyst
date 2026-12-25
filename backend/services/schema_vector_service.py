@@ -6,6 +6,10 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
+from database.db import index_name  # noqa: E402  (needs the .env values above)
+
+COLLECTION = index_name("schema")  # "schema" for olist; other databases get their own (Step 13)
+
 
 def _make_client():
     # CHROMA_HOST set: talk to a Chroma server (e.g. the Docker container).
@@ -29,10 +33,10 @@ class SchemaVectorService:
 
         # safe load or create
         try:
-            self.collection = self.client.get_collection("schema")
+            self.collection = self.client.get_collection(COLLECTION)
             print("Loaded existing collection")
         except:
-            self.collection = self.client.create_collection("schema")
+            self.collection = self.client.create_collection(COLLECTION)
             print("Created new collection")
 
     def build_schema_index(self, schema_data):
@@ -41,11 +45,11 @@ class SchemaVectorService:
 
         # delete safely
         try:
-            self.client.delete_collection("schema")
+            self.client.delete_collection(COLLECTION)
         except:
             print("Collection not found, creating new one")
 
-        self.collection = self.client.create_collection("schema")
+        self.collection = self.client.create_collection(COLLECTION)
 
         for i, item in enumerate(schema_data):
             print("Adding:", item["text"])

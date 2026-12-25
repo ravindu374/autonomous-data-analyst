@@ -16,7 +16,7 @@ idea on a small budget:
    those joins use. If the answer cannot be used, the free filter's schema
    is kept.
 """
-from database.schema_extractor import TABLE_DESCRIPTIONS
+from database.schema_extractor import table_description
 from services.chess.column_index import search_keywords
 from services.chess.schema_graph import table_of
 from services.chess.value_match import format_hint
@@ -64,7 +64,7 @@ def schema_text(tables, columns, graph, hints, descriptions=True):
             hints_by_column.setdefault(cid, []).append(h["value"])
     lines = []
     for table in sorted(tables):
-        lines.append(f"Table {table}: {TABLE_DESCRIPTIONS.get(table, '')}")
+        lines.append(f"Table {table}: {table_description(table)}")
         for column in graph.columns[table]:  # database order
             cid = f"{table}.{column}"
             if cid in columns:

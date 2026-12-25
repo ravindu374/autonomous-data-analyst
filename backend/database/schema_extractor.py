@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from sqlalchemy import inspect
 from database.db import engine, QUERY_TIMEOUT_MS, QUERY_MAX_ROWS
 from database.query_executor import run_query
@@ -32,6 +34,19 @@ TABLE_RELATIONSHIPS = {
 }
 
 
+@lru_cache(maxsize=None)
+def _database_table_comments():
+    inspector = inspect(engine)
+    return {t: inspector.get_table_comment(t).get("text") or "" for t in inspector.get_table_names()}
+
+
+def table_description(table):
+    """TABLE_DESCRIPTIONS for the app's own tables; for any other table, the
+    database's COMMENT ON TABLE text (Step 13: the decoy tables in olist_scale).
+    The database is only asked when a table is not in TABLE_DESCRIPTIONS."""
+    return TABLE_DESCRIPTIONS.get(table) or _database_table_comments().get(table, "")
+
+
 def extract_schema():
 
     inspector = inspect(engine)
@@ -49,9 +64,7 @@ def extract_schema():
         for col in columns:
             column_info.append(f"{col['name']} ({col['type']})")
 
-        description = TABLE_DESCRIPTIONS.get(
-            table, "contains structured data for business operations"
-        )
+        description = table_description(table) or "contains structured data for business operations"
 
         relationship = TABLE_RELATIONSHIPS.get(
             table, "may relate to other tables through foreign keys"
@@ -91,7 +104,7 @@ def schema_overview():
 
         tables.append({
             "name": table,
-            "description": TABLE_DESCRIPTIONS.get(table),
+            "description": table_description(table) or None,
             "columns": [
                 {"name": col["name"], "type": str(col["type"])}
                 for col in inspector.get_columns(table)

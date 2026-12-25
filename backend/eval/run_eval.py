@@ -5,6 +5,10 @@ Run it from the backend folder:
     .\venv\Scripts\python.exe -m eval.run_eval --pipeline gold --name gold_check
     .\venv\Scripts\python.exe -m eval.run_eval --pipeline chess --candidates 3 --name chess_vote3
 
+Scale test (Step 13): the same command with DB_NAME=olist_scale runs on the
+Olist tables plus 26 decoy tables; the run then also counts how often the
+model was shown or used a decoy table. Dev split only.
+
 The second line is a self-test: it answers every question with its own gold
 SQL, so it must score 100%. The third writes 3 SQL candidates per question
 and votes (Step 11); every candidate is scored, so the run also shows how
@@ -33,7 +37,9 @@ from pathlib import Path
 
 import yaml
 
+from database.db import DB_NAME
 from database.query_executor import run_query
+from database.schema_extractor import TABLE_DESCRIPTIONS
 from eval.scoring import error_label, rows_match, tables_used
 from services import ai_service, classic_pipeline, intent_analyzer, result_explainer, sql_fixer, sql_generator
 from services.chess import keywords as chess_keywords
@@ -44,6 +50,8 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 REPORTS = HERE / "reports"
 CATEGORIES = ["simple", "join2", "join3", "date", "ranking", "value", "tricky"]
+APP_TABLES = set(TABLE_DESCRIPTIONS)  # the 11 Olist tables; anything else in olist_scale is a decoy
+SCALE = DB_NAME != "olist"
 
 
 class CountingLLM:
@@ -179,6 +187,9 @@ def score_one(q, pipeline, counter):
         "llm_calls": counter.calls - calls_before,
         "attempts": attempt,
     }
+    if SCALE:
+        record["decoys_shown"] = sorted(set(out["tables"] or []) - APP_TABLES)
+        record["decoys_used"] = sorted(set(tables_used(out["sql"] or "") or []) - APP_TABLES)
     if out.get("trace"):
         record["trace"] = out["trace"]
         # score every SQL candidate, not only the one the vote picked
@@ -221,6 +232,13 @@ def summarize(records):
                 "broken_by_vote": [r["id"] for r, ok in zip(voted, first_ok) if ok and not r["correct"]],
                 "patterns": dict(Counter(vote_pattern(r["trace"]["candidates"]) for r in voted).most_common()),
             }
+    if SCALE:
+        extra["decoys"] = {
+            "avg_shown": round(sum(len(r["decoys_shown"]) for r in records) / n, 2),
+            "questions_shown_any": sum(bool(r["decoys_shown"]) for r in records),
+            "questions_using_one": sum(bool(r["decoys_used"]) for r in records),
+            "used_in": [r["id"] for r in records if r["decoys_used"]],
+        }
     return extra | {
         "questions": n,
         "correct": sum(r["correct"] for r in records),
@@ -247,6 +265,10 @@ def report_markdown(meta, summary, records):
         f"- **All needed tables shown to the model:** {s['all_gold_tables_shown']}/{s['questions']}",
         f"- **Average:** {s['avg_seconds']} s and {s['avg_llm_calls']} LLM calls per question",
     ]
+    d = s.get("decoys")
+    if d:
+        lines.append(f"- **Decoy tables ({meta['database']}):** {d['avg_shown']} shown per question, "
+                     f"used by {d['questions_using_one']} answers ({', '.join(d['used_in']) or 'none'})")
     v = s.get("chess", {}).get("vote")
     if v:
         lines += [
@@ -272,6 +294,8 @@ def report_markdown(meta, summary, records):
             lines += [f"Error: `{r['error'].splitlines()[0]}`", ""]
         else:
             lines += [f"Returned {r['rows']} rows; gold has {r['gold_rows']}.", ""]
+        if r.get("decoys_used"):
+            lines += [f"Decoy tables used: {', '.join(r['decoys_used'])}.", ""]
         t = r.get("trace")
         if t:
             lines += [
@@ -311,11 +335,14 @@ def main():
     parser.add_argument("--candidates", type=int, default=1, help="chess only: SQL candidates per question (Step 11)")
     parser.add_argument("--ablate", choices=sorted(chess_pipeline.ABLATIONS),
                         help="chess only, dev only: switch off one part (Step 12)")
+    parser.add_argument("--num-ctx", type=int, help="the model's context window in tokens (Ollama's default here is 4096)")
     parser.add_argument("--overwrite", action="store_true", help="replace an existing result with this name")
     args = parser.parse_args()
 
     if args.split == "test" and not args.final:
         raise SystemExit("The test split runs once, at the end. Add --final if this is that run.")
+    if args.split == "test" and SCALE:
+        raise SystemExit(f"Runs on {DB_NAME} use the dev split; the test split was run once, in Step 12.")
     out_json = RESULTS / f"{args.name}.json"
     if out_json.exists() and not args.overwrite:
         raise SystemExit(f"{out_json.name} already exists. Use another --name, or --overwrite.")
@@ -331,7 +358,14 @@ def main():
         "model": ai_service.llm.llm.model,
         "commit": git_commit(),
         "started": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "database": DB_NAME,
     }
+    if args.num_ctx:
+        # Ollama cuts a prompt longer than the window without saying so; a bigger
+        # window keeps every table in. Set on the classic model and on llama3 for CHESS.
+        for model in (ai_service.llm, chess_llm.llm):
+            getattr(model, "llm", model).num_ctx = args.num_ctx
+        meta["num_ctx"] = args.num_ctx
     if args.pipeline == "chess":
         meta["chess_prompt_version"] = chess_pipeline.PROMPT_VERSION
         keyword_llm = getattr(chess_keywords.llm, "llm", chess_keywords.llm)  # under the call counter
@@ -356,6 +390,7 @@ def main():
         raise SystemExit("--candidates and --ablate are for the chess pipeline.")
     print(f"{args.name}: {len(questions)} {args.split} questions, pipeline {args.pipeline}, "
           f"model {meta['model']}, temperature {args.temperature}"
+          + (f", database {DB_NAME}" if SCALE else "") + (f", context {args.num_ctx} tokens" if args.num_ctx else "")
           + (f", {args.candidates} candidates" if args.candidates > 1 else "")
           + (f"\nAblation {args.ablate}: {chess_pipeline.ABLATIONS[args.ablate]}" if args.ablate else "") + "\n")
 
@@ -389,6 +424,10 @@ def main():
           f"average {s['avg_seconds']} s, {s['avg_llm_calls']} LLM calls")
     print("By category: " + ", ".join(f"{c} {v['correct']}/{v['n']}" for c, v in s["by_category"].items()))
     print("Labels: " + ", ".join(f"{k} {v}" for k, v in s["labels"].items()))
+    if "decoys" in s:
+        d = s["decoys"]
+        print(f"Decoy tables: {d['avg_shown']} shown per question (on {d['questions_shown_any']} questions), "
+              f"used by {d['questions_using_one']} answers: {', '.join(d['used_in']) or 'none'}")
     if "chess" in s:
         c = s["chess"]
         print(f"CHESS: {c['avg_sql_attempts']} SQL attempts per question, {c['revised']} revised, "

@@ -1,0 +1,226 @@
+{
+  "schemas": {
+    "olist": "11 tables, 70 columns",
+    "olist_scale": "37 tables, 218 columns (26 decoy tables)"
+  },
+  "rows": [
+    {
+      "pipeline": "Baseline B (top-3 tables)",
+      "olist": {
+        "run": "baseline_b",
+        "database": "olist",
+        "correct": 23,
+        "avg_seconds": 6.0,
+        "median_seconds": 4.2,
+        "avg_llm_calls": 2.17,
+        "labels": {
+          "correct": 23,
+          "table_not_retrieved": 6,
+          "wrong_value": 5,
+          "wrong_logic": 4,
+          "sql_error": 1,
+          "made_up_column": 1
+        },
+        "made_up_columns": 1
+      },
+      "olist_scale": {
+        "run": "scale_b",
+        "database": "olist_scale",
+        "correct": 22,
+        "avg_seconds": 6.6,
+        "median_seconds": 4.4,
+        "avg_llm_calls": 2.17,
+        "labels": {
+          "correct": 22,
+          "table_not_retrieved": 6,
+          "wrong_logic": 5,
+          "wrong_value": 5,
+          "sql_error": 1,
+          "made_up_column": 1
+        },
+        "made_up_columns": 1,
+        "num_ctx": 8192,
+        "decoys": {
+          "avg_shown": 0.42,
+          "questions_shown_any": 15,
+          "questions_using_one": 0,
+          "used_in": []
+        }
+      },
+      "change": -1,
+      "noise": true,
+      "gained": [],
+      "lost": [
+        "q79"
+      ]
+    },
+    {
+      "pipeline": "Baseline C (all tables)",
+      "olist": {
+        "run": "baseline_c",
+        "database": "olist",
+        "correct": 19,
+        "avg_seconds": 7.7,
+        "median_seconds": 5.4,
+        "avg_llm_calls": 2.2,
+        "labels": {
+          "correct": 19,
+          "wrong_logic": 8,
+          "wrong_table": 5,
+          "wrong_value": 5,
+          "made_up_column": 2,
+          "sql_error": 1
+        },
+        "made_up_columns": 2
+      },
+      "olist_scale": {
+        "run": "scale_c",
+        "database": "olist_scale",
+        "correct": 16,
+        "avg_seconds": 17.8,
+        "median_seconds": 10.4,
+        "avg_llm_calls": 2.3,
+        "labels": {
+          "correct": 16,
+          "wrong_logic": 8,
+          "wrong_value": 6,
+          "made_up_column": 5,
+          "wrong_table": 3,
+          "sql_error": 2
+        },
+        "made_up_columns": 5,
+        "num_ctx": 8192,
+        "decoys": {
+          "avg_shown": 26.0,
+          "questions_shown_any": 40,
+          "questions_using_one": 0,
+          "used_in": []
+        }
+      },
+      "change": -3,
+      "noise": false,
+      "gained": [
+        "q25"
+      ],
+      "lost": [
+        "q09",
+        "q29",
+        "q52",
+        "q79"
+      ]
+    },
+    {
+      "pipeline": "CHESS",
+      "olist": {
+        "run": "chess_v2",
+        "database": "olist",
+        "correct": 29,
+        "avg_seconds": 17.2,
+        "median_seconds": 15.4,
+        "avg_llm_calls": 3.25,
+        "labels": {
+          "correct": 29,
+          "wrong_logic": 9,
+          "table_not_retrieved": 1,
+          "sql_error": 1
+        },
+        "made_up_columns": 0
+      },
+      "olist_scale": {
+        "run": "scale_chess",
+        "database": "olist_scale",
+        "correct": 29,
+        "avg_seconds": 55.3,
+        "median_seconds": 17.4,
+        "avg_llm_calls": 3.35,
+        "labels": {
+          "correct": 29,
+          "wrong_logic": 8,
+          "wrong_table": 1,
+          "sql_error": 1,
+          "wrong_value": 1
+        },
+        "made_up_columns": 0,
+        "num_ctx": 8192,
+        "decoys": {
+          "avg_shown": 0.03,
+          "questions_shown_any": 1,
+          "questions_using_one": 1,
+          "used_in": [
+            "q42"
+          ]
+        }
+      },
+      "change": 0,
+      "noise": true,
+      "gained": [
+        "q55",
+        "q68"
+      ],
+      "lost": [
+        "q60",
+        "q74"
+      ]
+    }
+  ],
+  "retrieval": {
+    "baseline_top3_tables": {
+      "olist": {
+        "avg_columns_shown": 20.1,
+        "covered": 31,
+        "covered_with_joins": 33,
+        "recall": 0.885,
+        "recall_non_key": 0.887,
+        "not_covered_with_joins": [
+          "q23",
+          "q26",
+          "q29",
+          "q30",
+          "q38",
+          "q67",
+          "q71"
+        ]
+      },
+      "olist_scale": {
+        "avg_columns_shown": 20.6,
+        "covered": 31,
+        "covered_with_joins": 33,
+        "recall": 0.885,
+        "recall_non_key": 0.887,
+        "not_covered_with_joins": [
+          "q23",
+          "q26",
+          "q29",
+          "q30",
+          "q38",
+          "q67",
+          "q71"
+        ]
+      }
+    },
+    "chess_free_filter": {
+      "olist": {
+        "covered": 40,
+        "all_columns": 38,
+        "recall": 0.985,
+        "precision": 0.121,
+        "avg_tables": 6.8,
+        "avg_columns": 24.1,
+        "gold_values_kept": 6,
+        "avg_prompt_tokens": 1211,
+        "max_prompt_tokens": 1700
+      },
+      "olist_scale": {
+        "covered": 40,
+        "all_columns": 38,
+        "recall": 0.985,
+        "precision": 0.077,
+        "avg_tables": 12.0,
+        "avg_columns": 39.2,
+        "gold_values_kept": 6,
+        "avg_prompt_tokens": 1743,
+        "max_prompt_tokens": 3019
+      }
+    }
+  }
+}

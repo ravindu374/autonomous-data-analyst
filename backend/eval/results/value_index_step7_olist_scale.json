@@ -1,0 +1,1533 @@
+{
+  "settings": {
+    "num_perm": 100,
+    "ngram": 3,
+    "threshold": 0.01,
+    "top_n": 10,
+    "lsh_bands": 100,
+    "rows_per_band": 1,
+    "skip_words": [
+      "_id",
+      " id",
+      "url",
+      "email",
+      "web",
+      "time",
+      "phone",
+      "date",
+      "address",
+      "zip"
+    ]
+  },
+  "values": 25781,
+  "columns_indexed": 61,
+  "values_per_column": {
+    "category_translation.product_category_name_english": 71,
+    "closed_deals.average_stock": 6,
+    "closed_deals.business_segment": 33,
+    "closed_deals.business_type": 3,
+    "closed_deals.lead_behaviour_profile": 9,
+    "closed_deals.lead_type": 8,
+    "customers.customer_city": 4119,
+    "customers.customer_state": 27,
+    "dvd_actor.first_name": 128,
+    "dvd_actor.last_name": 121,
+    "dvd_address.district": 1,
+    "dvd_address.postal_code": 596,
+    "dvd_category.name": 16,
+    "dvd_city.city": 599,
+    "dvd_country.country": 109,
+    "dvd_customer.active": 2,
+    "dvd_customer.first_name": 591,
+    "dvd_customer.last_name": 599,
+    "dvd_film.rating": 5,
+    "dvd_film.release_year": 1,
+    "dvd_film.special_features": 15,
+    "dvd_film.title": 1000,
+    "dvd_language.name": 6,
+    "dvd_staff.first_name": 2,
+    "dvd_staff.last_name": 2,
+    "dvd_staff.username": 2,
+    "geolocation.geolocation_city": 8011,
+    "geolocation.geolocation_state": 27,
+    "marketing_qualified_leads.origin": 10,
+    "music_album.title": 347,
+    "music_artist.name": 275,
+    "music_customer.city": 53,
+    "music_customer.company": 10,
+    "music_customer.country": 24,
+    "music_customer.fax": 12,
+    "music_customer.first_name": 57,
+    "music_customer.last_name": 59,
+    "music_customer.postal_code": 55,
+    "music_customer.state": 25,
+    "music_employee.city": 3,
+    "music_employee.country": 1,
+    "music_employee.fax": 8,
+    "music_employee.first_name": 8,
+    "music_employee.last_name": 8,
+    "music_employee.postal_code": 8,
+    "music_employee.state": 1,
+    "music_employee.title": 5,
+    "music_genre.name": 25,
+    "music_invoice.billing_city": 53,
+    "music_invoice.billing_country": 24,
+    "music_invoice.billing_postal_code": 55,
+    "music_invoice.billing_state": 25,
+    "music_media_type.name": 5,
+    "music_playlist.name": 14,
+    "music_track.name": 3257,
+    "order_reviews.review_comment_title": 4527,
+    "orders.order_status": 8,
+    "payments.payment_type": 5,
+    "products.product_category_name": 73,
+    "sellers.seller_city": 611,
+    "sellers.seller_state": 23
+  },
+  "seconds": {
+    "collect": 1.49,
+    "fingerprint": 0.81,
+    "lsh": 2.94,
+    "total": 5.25,
+    "load_from_file": 2.89
+  },
+  "file_mb": 21.3,
+  "columns": [
+    {
+      "column": "category_translation.product_category_name",
+      "type": "VARCHAR(50)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "category_translation.product_category_name_english",
+      "type": "VARCHAR(50)",
+      "distinct": 71,
+      "total_length": 1141,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "closed_deals.mql_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "closed_deals.seller_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "closed_deals.sdr_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "closed_deals.sr_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "closed_deals.won_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "closed_deals.business_segment",
+      "type": "VARCHAR(50)",
+      "distinct": 33,
+      "total_length": 399,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "closed_deals.lead_type",
+      "type": "VARCHAR(30)",
+      "distinct": 8,
+      "total_length": 80,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "closed_deals.lead_behaviour_profile",
+      "type": "VARCHAR(30)",
+      "distinct": 9,
+      "total_length": 68,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "closed_deals.has_company",
+      "type": "BOOLEAN",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "closed_deals.has_gtin",
+      "type": "BOOLEAN",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "closed_deals.average_stock",
+      "type": "VARCHAR(20)",
+      "distinct": 6,
+      "total_length": 29,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "closed_deals.business_type",
+      "type": "VARCHAR(20)",
+      "distinct": 3,
+      "total_length": 25,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "closed_deals.declared_product_catalog_size",
+      "type": "NUMERIC(10, 1)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "closed_deals.declared_monthly_revenue",
+      "type": "NUMERIC(14, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "customers.customer_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "customers.customer_unique_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "customers.customer_zip_code_prefix",
+      "type": "VARCHAR(5)",
+      "indexed": false,
+      "reason": "name has 'zip'"
+    },
+    {
+      "column": "customers.customer_city",
+      "type": "VARCHAR(100)",
+      "distinct": 4119,
+      "total_length": 46554,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "customers.customer_state",
+      "type": "CHAR(2)",
+      "distinct": 27,
+      "total_length": 54,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_actor.actor_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_actor.first_name",
+      "type": "VARCHAR(45)",
+      "distinct": 128,
+      "total_length": 664,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_actor.last_name",
+      "type": "VARCHAR(45)",
+      "distinct": 121,
+      "total_length": 754,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_actor.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_address.address_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_address.address",
+      "type": "VARCHAR(50)",
+      "indexed": false,
+      "reason": "name has 'address'"
+    },
+    {
+      "column": "dvd_address.address2",
+      "type": "VARCHAR(50)",
+      "indexed": false,
+      "reason": "name has 'address'"
+    },
+    {
+      "column": "dvd_address.district",
+      "type": "VARCHAR(20)",
+      "distinct": 1,
+      "total_length": 1,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_address.city_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_address.postal_code",
+      "type": "VARCHAR(10)",
+      "distinct": 596,
+      "total_length": 2908,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_address.phone",
+      "type": "VARCHAR(20)",
+      "indexed": false,
+      "reason": "name has 'phone'"
+    },
+    {
+      "column": "dvd_address.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_category.category_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_category.name",
+      "type": "VARCHAR(25)",
+      "distinct": 16,
+      "total_length": 103,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_category.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_city.city_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_city.city",
+      "type": "VARCHAR(50)",
+      "distinct": 599,
+      "total_length": 5012,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_city.country_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_city.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_country.country_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_country.country",
+      "type": "VARCHAR(50)",
+      "distinct": 109,
+      "total_length": 974,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_country.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_customer.customer_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_customer.store_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_customer.first_name",
+      "type": "VARCHAR(45)",
+      "distinct": 591,
+      "total_length": 3349,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_customer.last_name",
+      "type": "VARCHAR(45)",
+      "distinct": 599,
+      "total_length": 3718,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_customer.email",
+      "type": "VARCHAR(50)",
+      "indexed": false,
+      "reason": "name has 'email'"
+    },
+    {
+      "column": "dvd_customer.address_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_customer.active",
+      "type": "CHAR(1)",
+      "distinct": 2,
+      "total_length": 2,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_customer.create_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_customer.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.film_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.title",
+      "type": "VARCHAR(255)",
+      "distinct": 1000,
+      "total_length": 14235,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_film.description",
+      "type": "TEXT",
+      "distinct": 1000,
+      "total_length": 93842,
+      "indexed": false,
+      "reason": "too long (size test)"
+    },
+    {
+      "column": "dvd_film.release_year",
+      "type": "VARCHAR(4)",
+      "distinct": 1,
+      "total_length": 4,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_film.language_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.original_language_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.rental_duration",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.rental_rate",
+      "type": "NUMERIC(4, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.length",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.replacement_cost",
+      "type": "NUMERIC(5, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film.rating",
+      "type": "VARCHAR(10)",
+      "distinct": 5,
+      "total_length": 14,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_film.special_features",
+      "type": "VARCHAR(100)",
+      "distinct": 15,
+      "total_length": 425,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_film.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film_actor.actor_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film_actor.film_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film_actor.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film_category.film_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film_category.category_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_film_category.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_inventory.inventory_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_inventory.film_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_inventory.store_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_inventory.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_language.language_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_language.name",
+      "type": "VARCHAR(20)",
+      "distinct": 6,
+      "total_length": 42,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_language.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.payment_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.customer_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.staff_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.rental_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.amount",
+      "type": "NUMERIC(5, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.payment_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_payment.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.rental_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.rental_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.inventory_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.customer_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.return_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.staff_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_rental.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_staff.staff_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_staff.first_name",
+      "type": "VARCHAR(45)",
+      "distinct": 2,
+      "total_length": 7,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_staff.last_name",
+      "type": "VARCHAR(45)",
+      "distinct": 2,
+      "total_length": 15,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_staff.address_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_staff.email",
+      "type": "VARCHAR(50)",
+      "indexed": false,
+      "reason": "name has 'email'"
+    },
+    {
+      "column": "dvd_staff.store_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_staff.active",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_staff.username",
+      "type": "VARCHAR(16)",
+      "distinct": 2,
+      "total_length": 7,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "dvd_staff.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_store.store_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_store.manager_staff_id",
+      "type": "SMALLINT",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_store.address_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "dvd_store.last_update",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "geolocation.geolocation_zip_code_prefix",
+      "type": "VARCHAR(5)",
+      "indexed": false,
+      "reason": "name has 'zip'"
+    },
+    {
+      "column": "geolocation.geolocation_lat",
+      "type": "DOUBLE PRECISION",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "geolocation.geolocation_lng",
+      "type": "DOUBLE PRECISION",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "geolocation.geolocation_city",
+      "type": "VARCHAR(100)",
+      "distinct": 8011,
+      "total_length": 96814,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "geolocation.geolocation_state",
+      "type": "CHAR(2)",
+      "distinct": 27,
+      "total_length": 54,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "marketing_qualified_leads.mql_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "marketing_qualified_leads.first_contact_date",
+      "type": "DATE",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "marketing_qualified_leads.landing_page_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "marketing_qualified_leads.origin",
+      "type": "VARCHAR(30)",
+      "distinct": 10,
+      "total_length": 94,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_album.album_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_album.title",
+      "type": "VARCHAR(160)",
+      "distinct": 347,
+      "total_length": 7874,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_album.artist_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_artist.artist_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_artist.name",
+      "type": "VARCHAR(120)",
+      "distinct": 275,
+      "total_length": 5658,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.customer_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_customer.first_name",
+      "type": "VARCHAR(40)",
+      "distinct": 57,
+      "total_length": 331,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.last_name",
+      "type": "VARCHAR(20)",
+      "distinct": 59,
+      "total_length": 409,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.company",
+      "type": "VARCHAR(80)",
+      "distinct": 10,
+      "total_length": 166,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.address",
+      "type": "VARCHAR(70)",
+      "indexed": false,
+      "reason": "name has 'address'"
+    },
+    {
+      "column": "music_customer.city",
+      "type": "VARCHAR(40)",
+      "distinct": 53,
+      "total_length": 415,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.state",
+      "type": "VARCHAR(40)",
+      "distinct": 25,
+      "total_length": 55,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.country",
+      "type": "VARCHAR(40)",
+      "distinct": 24,
+      "total_length": 173,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.postal_code",
+      "type": "VARCHAR(10)",
+      "distinct": 55,
+      "total_length": 332,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.phone",
+      "type": "VARCHAR(24)",
+      "indexed": false,
+      "reason": "name has 'phone'"
+    },
+    {
+      "column": "music_customer.fax",
+      "type": "VARCHAR(24)",
+      "distinct": 12,
+      "total_length": 208,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_customer.email",
+      "type": "VARCHAR(60)",
+      "indexed": false,
+      "reason": "name has 'email'"
+    },
+    {
+      "column": "music_customer.support_rep_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_employee.employee_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_employee.last_name",
+      "type": "VARCHAR(20)",
+      "distinct": 8,
+      "total_length": 50,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.first_name",
+      "type": "VARCHAR(20)",
+      "distinct": 8,
+      "total_length": 46,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.title",
+      "type": "VARCHAR(30)",
+      "distinct": 5,
+      "total_length": 65,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.reports_to",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_employee.birth_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_employee.hire_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_employee.address",
+      "type": "VARCHAR(70)",
+      "indexed": false,
+      "reason": "name has 'address'"
+    },
+    {
+      "column": "music_employee.city",
+      "type": "VARCHAR(40)",
+      "distinct": 3,
+      "total_length": 25,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.state",
+      "type": "VARCHAR(40)",
+      "distinct": 1,
+      "total_length": 2,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.country",
+      "type": "VARCHAR(40)",
+      "distinct": 1,
+      "total_length": 6,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.postal_code",
+      "type": "VARCHAR(10)",
+      "distinct": 8,
+      "total_length": 56,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.phone",
+      "type": "VARCHAR(24)",
+      "indexed": false,
+      "reason": "name has 'phone'"
+    },
+    {
+      "column": "music_employee.fax",
+      "type": "VARCHAR(24)",
+      "distinct": 8,
+      "total_length": 135,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_employee.email",
+      "type": "VARCHAR(60)",
+      "indexed": false,
+      "reason": "name has 'email'"
+    },
+    {
+      "column": "music_genre.genre_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_genre.name",
+      "type": "VARCHAR(120)",
+      "distinct": 25,
+      "total_length": 224,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_invoice.invoice_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice.customer_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice.invoice_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice.billing_address",
+      "type": "VARCHAR(70)",
+      "indexed": false,
+      "reason": "name has 'address'"
+    },
+    {
+      "column": "music_invoice.billing_city",
+      "type": "VARCHAR(40)",
+      "distinct": 53,
+      "total_length": 415,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_invoice.billing_state",
+      "type": "VARCHAR(40)",
+      "distinct": 25,
+      "total_length": 55,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_invoice.billing_country",
+      "type": "VARCHAR(40)",
+      "distinct": 24,
+      "total_length": 173,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_invoice.billing_postal_code",
+      "type": "VARCHAR(10)",
+      "distinct": 55,
+      "total_length": 332,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_invoice.total",
+      "type": "NUMERIC(10, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice_line.invoice_line_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice_line.invoice_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice_line.track_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice_line.unit_price",
+      "type": "NUMERIC(10, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_invoice_line.quantity",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_media_type.media_type_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_media_type.name",
+      "type": "VARCHAR(120)",
+      "distinct": 5,
+      "total_length": 104,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_playlist.playlist_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_playlist.name",
+      "type": "VARCHAR(120)",
+      "distinct": 14,
+      "total_length": 188,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_playlist_track.playlist_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_playlist_track.track_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.track_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.name",
+      "type": "VARCHAR(200)",
+      "distinct": 3257,
+      "total_length": 52329,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "music_track.album_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.media_type_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.genre_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.composer",
+      "type": "VARCHAR(220)",
+      "distinct": 852,
+      "total_length": 22854,
+      "indexed": false,
+      "reason": "too long (size test)"
+    },
+    {
+      "column": "music_track.milliseconds",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.bytes",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "music_track.unit_price",
+      "type": "NUMERIC(10, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_items.order_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "order_items.order_item_id",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_items.product_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "order_items.seller_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "order_items.shipping_limit_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_items.price",
+      "type": "NUMERIC(10, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_items.freight_value",
+      "type": "NUMERIC(10, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_reviews.review_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "order_reviews.order_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "order_reviews.review_score",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_reviews.review_comment_title",
+      "type": "TEXT",
+      "distinct": 4527,
+      "total_length": 72425,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "order_reviews.review_comment_message",
+      "type": "TEXT",
+      "distinct": 36159,
+      "total_length": 2738844,
+      "indexed": false,
+      "reason": "too long (size test)"
+    },
+    {
+      "column": "order_reviews.review_creation_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "order_reviews.review_answer_timestamp",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "orders.order_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "orders.customer_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "name has '_id'"
+    },
+    {
+      "column": "orders.order_status",
+      "type": "VARCHAR(20)",
+      "distinct": 8,
+      "total_length": 68,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "orders.order_purchase_timestamp",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "orders.order_approved_at",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "orders.order_delivered_carrier_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "orders.order_delivered_customer_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "orders.order_estimated_delivery_date",
+      "type": "TIMESTAMP",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "payments.order_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "payments.payment_sequential",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "payments.payment_type",
+      "type": "VARCHAR(20)",
+      "distinct": 5,
+      "total_length": 45,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "payments.payment_installments",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "payments.payment_value",
+      "type": "NUMERIC(10, 2)",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "products.product_category_name",
+      "type": "VARCHAR(50)",
+      "distinct": 73,
+      "total_length": 1258,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "products.product_name_lenght",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_description_lenght",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_photos_qty",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_weight_g",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_length_cm",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_height_cm",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "products.product_width_cm",
+      "type": "INTEGER",
+      "indexed": false,
+      "reason": "not text"
+    },
+    {
+      "column": "sellers.seller_id",
+      "type": "VARCHAR(32)",
+      "indexed": false,
+      "reason": "primary key"
+    },
+    {
+      "column": "sellers.seller_zip_code_prefix",
+      "type": "VARCHAR(5)",
+      "indexed": false,
+      "reason": "name has 'zip'"
+    },
+    {
+      "column": "sellers.seller_city",
+      "type": "VARCHAR(100)",
+      "distinct": 611,
+      "total_length": 6628,
+      "indexed": true,
+      "reason": ""
+    },
+    {
+      "column": "sellers.seller_state",
+      "type": "CHAR(2)",
+      "distinct": 23,
+      "total_length": 46,
+      "indexed": true,
+      "reason": ""
+    }
+  ]
+}
